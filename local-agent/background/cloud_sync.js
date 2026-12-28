@@ -52,7 +52,48 @@ export function computeJitteredBackoffMs(consecutiveErrors) {
   return Math.round(expSec * jitter * 1000);
 }
 
-export async function flushQueue({ force = false } = {}) {
+function parseRetryAfterMs(headerValue) {
+  if (!headerValue || typeof headerValue !== "string") return null;
+  const trimmed = headerValue.trim();
+  if (!trimmed) return null;
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(3600000, Math.max(1000, seconds * 1000));
+    }
+  }
+  const dateMs = Date.parse(trimmed);
+  if (Number.isFinite(dateMs)) {
+    const delta = dateMs - Date.now();
+    return Math.min(3600000, Math.max(1000, delta));
+  }
+  return null;
+}
+
+async function removeBatchFromQueue(batch, storageSession) {
+  if (!storageSession || !batch.length) return;
+  const sentIds = new Set(batch.map((e) => e?.eventId).filter(Boolean));
+  let idlessToDrop = batch.filter((e) => !e?.eventId).length;
+  const latestData = await storageSession.get({ [QUEUE_KEY]: [] });
+  const latestQueue = Array.isArray(latestData[QUEUE_KEY]) ? latestData[QUEUE_KEY] : [];
+  const remaining = latestQueue.filter((item) => {
+    if (item?.eventId && sentIds.has(item.eventId)) return false;
+    if (!item?.eventId && idlessToDrop > 0) {
+      idlessToDrop -= 1;
+      return false;
+    }
+    return true;
+  });
+  await storageSession.set({
+    [QUEUE_KEY]: remaining,
+    [BACKOFF_KEY]: 0,
+  });
+}
+
+let isFlushing = false;
+let activeFlushPromise = null;
+
+async function runFlush({ force = false } = {}) {
   const storageSession = globalThis.chrome?.storage?.session;
   const storageLocal = globalThis.chrome?.storage?.local;
   const config = await getAgentConfig(storageLocal);
@@ -102,30 +143,54 @@ export async function flushQueue({ force = false } = {}) {
     });
     clearTimeout(timeoutId);
 
+    if (res.status === 422) {
+      // Permanently invalid payload: drop only this batch so it cannot stall the queue head-of-line.
+      await removeBatchFromQueue(batch, storageSession);
+      return {
+        ok: false,
+        error: "HTTP 422",
+        droppedCount: batch.length,
+      };
+    }
+
+    if (res.status === 429) {
+      const retryAfterMs = parseRetryAfterMs(res.headers?.get?.("Retry-After"));
+      const updatedHealth = await incrementFailOpenCount(storageSession);
+      const backoffMs = retryAfterMs ?? computeJitteredBackoffMs(updatedHealth.consecutiveErrors);
+      if (storageSession) {
+        await storageSession.set({ [BACKOFF_KEY]: Date.now() + backoffMs });
+      }
+      return { ok: false, error: "HTTP 429", backoffMs };
+    }
+
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
 
     const data = await res.json();
-    await recordSyncSuccess(storageSession);
-    if (storageSession) {
-      await storageSession.set({
-        [QUEUE_KEY]: pending.slice(batch.length),
-        [BACKOFF_KEY]: 0,
-      });
-    }
+    const verdicts = Array.isArray(data.verdicts) ? data.verdicts : [];
+    const lastVerdictLatency = verdicts.length
+      ? Number(verdicts[verdicts.length - 1]?.latencyMs)
+      : undefined;
+    const validLastLatency =
+      typeof lastVerdictLatency === "number" && Number.isFinite(lastVerdictLatency) && lastVerdictLatency >= 0
+        ? lastVerdictLatency
+        : health.lastRuleEvalLatencyMs;
+
+    await recordSyncSuccess(storageSession, validLastLatency);
+    await removeBatchFromQueue(batch, storageSession);
 
     if (data.ruleDeltaPatch) {
       await applyRuleDeltaPatch(data.ruleDeltaPatch);
     }
 
-    const blockedCount = (data.verdicts || []).filter((v) => v.action === "BLOCK").length;
+    const blockedCount = verdicts.filter((v) => v.action === "BLOCK").length;
     if (blockedCount > 0 && globalThis.chrome?.action?.setBadgeText) {
       await chrome.action.setBadgeText({ text: "!" });
-      await chrome.action.setBadgeBackgroundColor({ color: "#FF5C72" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#c5221f" });
     }
 
-    for (const verdict of data.verdicts || []) {
+    for (const verdict of verdicts) {
       await pushRingBuffer(
         {
           eventId: verdict.eventId,
@@ -138,7 +203,7 @@ export async function flushQueue({ force = false } = {}) {
       );
     }
 
-    return { ok: true, serverRulesVersion: data.serverRulesVersion, verdictCount: (data.verdicts || []).length };
+    return { ok: true, serverRulesVersion: data.serverRulesVersion, verdictCount: verdicts.length };
   } catch (err) {
     clearTimeout(timeoutId);
     const updatedHealth = await incrementFailOpenCount(storageSession);
@@ -147,5 +212,23 @@ export async function flushQueue({ force = false } = {}) {
       await storageSession.set({ [BACKOFF_KEY]: Date.now() + backoffMs });
     }
     return { ok: false, error: err?.message || "sync_failed", backoffMs };
+  }
+}
+
+export async function flushQueue({ force = false } = {}) {
+  while (isFlushing) {
+    if (force && activeFlushPromise) {
+      await activeFlushPromise;
+    } else {
+      return { skipped: "in_flight" };
+    }
+  }
+  isFlushing = true;
+  activeFlushPromise = runFlush({ force });
+  try {
+    return await activeFlushPromise;
+  } finally {
+    isFlushing = false;
+    activeFlushPromise = null;
   }
 }

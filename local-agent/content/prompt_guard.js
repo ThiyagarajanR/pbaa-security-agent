@@ -30,10 +30,16 @@
   ];
 
   const BANNER_ID = "pbaa-prompt-guard-banner";
+  const MAX_SCAN_CHARS = 16384;
   let allowOnce = false;
+  let lastRulesVersion = "";
+
+  function isDarkMode() {
+    return Boolean(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
+  }
 
   function scorePrompt(text) {
-    const snippet = (text || "").slice(0, 4096);
+    const snippet = (text || "").slice(0, MAX_SCAN_CHARS);
     for (const re of HIGH_RISK_RE) {
       if (re.test(snippet)) return { action: "BLOCK", score: 0.92 };
     }
@@ -47,33 +53,57 @@
     document.getElementById(BANNER_ID)?.remove();
   }
 
-  function showBanner({ action, score, rulesVersion, onProceed }) {
+  function formatBannerMessage(action, rulesVersion, source) {
+    const versionText = rulesVersion ? ` (saved rules ${rulesVersion})` : "";
+    if (action === "BLOCK") {
+      return source === "paste"
+        ? `Block: PBAA stopped pasting this text because it looks like an unsafe instruction or private data leak${versionText}.`
+        : `Block: PBAA stopped this message because it looks like an unsafe instruction or private data leak${versionText}.`;
+    }
+    return source === "paste"
+      ? `Warn: the text you pasted may try to trick the AI. Please review it before sending${versionText}.`
+      : `Warn: this message may try to trick the AI. Please double-check before sending${versionText}.`;
+  }
+
+  function showBanner({ action, rulesVersion, source, onProceed }) {
     removeBanner();
+    const dark = isDarkMode();
+    const isBlock = action === "BLOCK";
+    const colors = dark
+      ? isBlock
+        ? { color: "#f28b82", bg: "#3c1a1a", border: "#f28b82", btnBorder: "#f28b82" }
+        : { color: "#fdd663", bg: "#3b2f10", border: "#fdd663", btnBorder: "#fdd663" }
+      : isBlock
+        ? { color: "#c5221f", bg: "#fce8e6", border: "#c5221f", btnBorder: "#c5221f" }
+        : { color: "#9a5200", bg: "#fef7e0", border: "#9a5200", btnBorder: "#9a5200" };
+
     const banner = document.createElement("div");
     banner.id = BANNER_ID;
     banner.setAttribute("role", "alert");
+    banner.dataset.action = action;
+    banner.dataset.source = source || "send";
     Object.assign(banner.style, {
       position: "fixed",
-      bottom: "18px",
-      right: "18px",
+      bottom: "20px",
+      right: "20px",
       zIndex: "2147483647",
-      maxWidth: "380px",
-      padding: "12px 14px",
-      borderRadius: "10px",
-      fontFamily: "system-ui, -apple-system, sans-serif",
+      maxWidth: "360px",
+      padding: "14px 16px",
+      borderRadius: "14px",
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "13px",
-      lineHeight: "1.4",
-      color: "#fff",
-      background: action === "BLOCK" ? "#8b1e2d" : "#805b10",
-      border: `1px solid ${action === "BLOCK" ? "#ff5c72" : "#f5b041"}`,
-      boxShadow: "0 10px 28px rgba(0,0,0,0.4)",
+      lineHeight: "1.45",
+      color: colors.color,
+      background: colors.bg,
+      border: `1px solid ${colors.border}`,
+      boxShadow: dark
+        ? "0 4px 16px rgba(0, 0, 0, 0.45)"
+        : "0 4px 12px rgba(60, 64, 67, 0.16)",
     });
 
     const msg = document.createElement("div");
-    msg.textContent =
-      action === "BLOCK"
-        ? `PBAA blocked submission (rulesVersion ${rulesVersion || "active"}, risk ${score}): high-risk prompt injection or secret exfiltration detected locally.`
-        : `PBAA warning (risk ${score}): potential prompt-injection phrasing detected locally.`;
+    msg.id = `${BANNER_ID}-msg`;
+    msg.textContent = formatBannerMessage(action, rulesVersion || lastRulesVersion, source);
     banner.appendChild(msg);
 
     const actions = document.createElement("div");
@@ -81,13 +111,14 @@
 
     const dismissBtn = document.createElement("button");
     dismissBtn.type = "button";
-    dismissBtn.textContent = action === "BLOCK" ? "Dismiss" : "Cancel";
+    dismissBtn.textContent = isBlock ? "Dismiss" : "Cancel";
     Object.assign(dismissBtn.style, {
-      padding: "5px 10px",
-      borderRadius: "6px",
-      border: "1px solid rgba(255,255,255,0.4)",
+      padding: "6px 12px",
+      borderRadius: "999px",
+      border: `1px solid ${colors.btnBorder}`,
       background: "transparent",
-      color: "#fff",
+      color: colors.color,
+      fontWeight: "500",
       cursor: "pointer",
     });
     dismissBtn.addEventListener("click", removeBanner);
@@ -98,12 +129,12 @@
       proceedBtn.type = "button";
       proceedBtn.textContent = "Send anyway";
       Object.assign(proceedBtn.style, {
-        padding: "5px 10px",
-        borderRadius: "6px",
+        padding: "6px 12px",
+        borderRadius: "999px",
         border: "none",
-        background: "#fff",
-        color: "#111",
-        fontWeight: "600",
+        background: dark ? "#8ab4f8" : "#1a73e8",
+        color: dark ? "#0b1a33" : "#ffffff",
+        fontWeight: "500",
         cursor: "pointer",
       });
       proceedBtn.addEventListener("click", () => {
@@ -117,6 +148,39 @@
     document.body?.appendChild(banner);
   }
 
+  function updateBannerWithResponse(res, fallbackAction, source, onProceed) {
+    if (!res?.ok) return;
+    if (res.rulesVersion) {
+      lastRulesVersion = res.rulesVersion;
+    }
+    const effectiveAction = res.verdict === "BLOCK" ? "BLOCK" : fallbackAction;
+    if (effectiveAction === "ALLOW") return;
+    const existing = document.getElementById(BANNER_ID);
+    const msgEl = document.getElementById(`${BANNER_ID}-msg`);
+    if (effectiveAction === "BLOCK" && existing?.dataset.action !== "BLOCK") {
+      showBanner({
+        action: "BLOCK",
+        rulesVersion: res.rulesVersion || lastRulesVersion,
+        source,
+      });
+      return;
+    }
+    if (msgEl) {
+      msgEl.textContent = formatBannerMessage(
+        effectiveAction,
+        res.rulesVersion || lastRulesVersion,
+        source
+      );
+    } else {
+      showBanner({
+        action: effectiveAction,
+        rulesVersion: res.rulesVersion || lastRulesVersion,
+        source,
+        onProceed,
+      });
+    }
+  }
+
   function extractInputText(target) {
     if (!target) return "";
     if (typeof target.value === "string") return target.value;
@@ -124,7 +188,7 @@
     return "";
   }
 
-  function inspectAndReport(text, target, ev, canOverride) {
+  function inspectAndReport(text, target, ev, canOverride, source = "send") {
     const prov = globalThis.__PBAA_PROVENANCE__;
     const hasCanary = Boolean(prov?.CANARY_RE?.test(text));
     if (hasCanary) prov.recordCanaryRead(target, text);
@@ -148,31 +212,42 @@
         promptInjectionScore: result.score,
       },
     };
+
+    const onProceed =
+      canOverride && result.action === "FLAG"
+        ? () => {
+            allowOnce = true;
+            setTimeout(() => {
+              allowOnce = false;
+            }, 2500);
+          }
+        : undefined;
+
     try {
-      chrome.runtime.sendMessage(payload).catch?.(() => {});
+      Promise.resolve(chrome.runtime.sendMessage(payload))
+        .then((res) => updateBannerWithResponse(res, result.action, source, onProceed))
+        .catch(() => {});
     } catch {
-      // ignore
+      // ignore if extension context was invalidated
     }
 
     if (result.action === "BLOCK") {
       ev?.preventDefault?.();
       ev?.stopImmediatePropagation?.();
-      showBanner({ action: "BLOCK", score: result.score });
+      showBanner({ action: "BLOCK", rulesVersion: lastRulesVersion, source });
       return true;
     }
 
-    if (result.action === "FLAG" && canOverride && !allowOnce) {
-      ev?.preventDefault?.();
-      ev?.stopImmediatePropagation?.();
+    if (result.action === "FLAG" && (source === "paste" || (canOverride && !allowOnce))) {
+      if (canOverride && source !== "paste") {
+        ev?.preventDefault?.();
+        ev?.stopImmediatePropagation?.();
+      }
       showBanner({
         action: "FLAG",
-        score: result.score,
-        onProceed: () => {
-          allowOnce = true;
-          setTimeout(() => {
-            allowOnce = false;
-          }, 2500);
-        },
+        rulesVersion: lastRulesVersion,
+        source,
+        onProceed,
       });
       return true;
     }
@@ -183,7 +258,7 @@
     "paste",
     (ev) => {
       const pasted = ev.clipboardData?.getData("text/plain") || "";
-      if (pasted) inspectAndReport(pasted, ev.target, null, false);
+      if (pasted) inspectAndReport(pasted, ev.target, ev, false, "paste");
     },
     true
   );
@@ -191,9 +266,9 @@
   document.addEventListener(
     "keydown",
     (ev) => {
-      if (ev.key !== "Enter" || ev.shiftKey) return;
+      if (ev.isComposing || ev.key !== "Enter" || ev.shiftKey) return;
       const text = extractInputText(ev.target);
-      if (text) inspectAndReport(text, ev.target, ev, true);
+      if (text) inspectAndReport(text, ev.target, ev, true, "send");
     },
     true
   );

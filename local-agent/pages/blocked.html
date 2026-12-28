@@ -3,66 +3,121 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Blocked by PBAA Security Agent</title>
+    <title>Site Blocked — PBAA Shield</title>
     <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8f9fa;
+        --surface: #ffffff;
+        --subtle: #f1f3f4;
+        --border: #7a7f87;
+        --text: #202124;
+        --muted: #5f6368;
+        --blue: #1a73e8;
+        --red-tonal: #fce8e6;
+        --red-text: #c5221f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131314;
+          --surface: #1e1f20;
+          --subtle: #282a2c;
+          --border: #6b7075;
+          --text: #e8eaed;
+          --muted: #9aa0a6;
+          --blue: #8ab4f8;
+          --red-tonal: #331919;
+          --red-text: #f28b82;
+        }
+      }
       body {
         margin: 0;
         min-height: 100vh;
         display: grid;
         place-items: center;
-        background: #0d111d;
-        color: #f0f4ff;
-        font-family: system-ui, -apple-system, sans-serif;
+        padding: 1.5rem;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
       .panel {
-        max-width: 520px;
-        background: #171d31;
-        border: 1px solid #ff5c72;
-        border-radius: 14px;
-        padding: 1.5rem 1.8rem;
+        width: 100%;
+        max-width: 480px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2rem;
+      }
+      .pill {
+        display: inline-block;
+        background: var(--red-tonal);
+        color: var(--red-text);
+        border-radius: 999px;
+        padding: 0.22rem 0.65rem;
+        font-size: 0.74rem;
+        font-weight: 500;
+        margin-bottom: 0.85rem;
       }
       h1 {
         margin: 0 0 0.5rem;
-        color: #ff7a8b;
-        font-size: 1.25rem;
+        font-size: 1.35rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
       }
       p {
-        color: #b7c2df;
-        font-size: 0.92rem;
-        line-height: 1.5;
+        margin: 0 0 1.25rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.55;
       }
       .meta {
-        background: #0d111d;
-        border-radius: 8px;
-        padding: 0.7rem 0.9rem;
-        font-family: ui-monospace, SFMono-Regular, monospace;
+        background: var(--subtle);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 0.8rem;
-        margin: 1rem 0;
+        display: grid;
+        gap: 0.35rem;
+        margin-bottom: 1.4rem;
+      }
+      .meta span {
+        color: var(--muted);
       }
       button {
-        background: #5b8cff;
+        background: var(--blue);
         color: #fff;
         border: none;
-        border-radius: 8px;
-        padding: 0.55rem 1rem;
-        font-weight: 600;
+        border-radius: 999px;
+        padding: 0.58rem 1.2rem;
+        font-size: 0.86rem;
+        font-weight: 500;
         cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        button {
+          color: #0b1a33;
+        }
       }
     </style>
   </head>
   <body>
     <main class="panel">
-      <h1>Navigation Blocked Locally</h1>
+      <div class="pill">Block</div>
+      <h1>This site was blocked for your safety</h1>
       <p>
-        PBAA's local reflex agent prevented this navigation in under 5 ms with zero cloud calls to protect your credentials and browser session.
+        PBAA stopped this page from opening before it could load, using a saved safety rule on your device.
       </p>
       <div class="meta">
-        <div>Host: <strong id="blocked-host">—</strong></div>
-        <div>Verdict: <strong id="blocked-verdict">BLOCK</strong></div>
-        <div>Reason: <strong id="blocked-reason">—</strong></div>
-        <div>Rules Version: <strong id="blocked-version">—</strong></div>
+        <div><span>Website:</span> <strong id="blocked-host">—</strong></div>
+        <div><span>Result:</span> <strong id="blocked-verdict">Block</strong></div>
+        <div><span>Why:</span> <strong id="blocked-reason">—</strong></div>
+        <div><span>Saved rules:</span> <strong id="blocked-version">—</strong></div>
       </div>
-      <button type="button" id="go-back-btn">Go Back Safely</button>
+      <button type="button" id="go-back-btn">Go back to safety</button>
     </main>
     <script src="blocked.js"></script>
   </body>

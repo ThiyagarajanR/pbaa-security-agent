@@ -92,6 +92,17 @@ async function syncDynamicRules(ruleSet, dnr = globalThis.chrome?.declarativeNet
   await dnr.updateDynamicRules({ removeRuleIds, addRules });
 }
 
+let dnrMutexChain = Promise.resolve();
+
+function withDnrLock(fn) {
+  const run = dnrMutexChain.then(fn, fn);
+  dnrMutexChain = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
+
 export async function applyRuleDeltaPatch(
   patch,
   {
@@ -99,87 +110,91 @@ export async function applyRuleDeltaPatch(
     dnr = globalThis.chrome?.declarativeNetRequest,
   } = {}
 ) {
-  if (!patch || typeof patch !== "object" || !patch.newVersion) {
-    return { applied: false, reason: "invalid_patch_schema" };
-  }
-
-  const current = await getActiveRuleSet(storageLocal);
-  const history = await getRuleHistory(storageLocal);
-
-  const hashSet = new Set(current.domainHashes || []);
-  for (const h of patch.addDomainHashes || []) {
-    if (typeof h === "string" && h.startsWith("sha256:")) hashSet.add(h);
-  }
-
-  const domainSet = new Set(current.domains || []);
-  for (const d of patch.addDomains || []) {
-    const clean = normalizeHost(d);
-    if (clean && !isProtectedHost(clean)) domainSet.add(clean);
-  }
-
-  const removedIds = new Set(patch.removeRuleIds || []);
-  const regexMap = new Map(
-    (current.regexRules || [])
-      .filter((r) => r?.ruleId && !removedIds.has(r.ruleId))
-      .map((r) => [r.ruleId, r])
-  );
-
-  let rejectedRegex = 0;
-  for (const candidate of patch.addRegex || []) {
-    if (!candidate?.ruleId || !candidate?.pattern) continue;
-    const supported = await checkDnrRegexSupport(candidate.pattern, dnr);
-    if (supported) {
-      regexMap.set(candidate.ruleId, candidate);
-    } else {
-      rejectedRegex += 1;
+  return withDnrLock(async () => {
+    if (!patch || typeof patch !== "object" || !patch.newVersion) {
+      return { applied: false, reason: "invalid_patch_schema" };
     }
-  }
 
-  const nextRuleSet = {
-    rulesVersion: patch.newVersion,
-    patchId: patch.patchId || `patch-${patch.newVersion}`,
-    domainHashes: Array.from(hashSet),
-    domains: Array.from(domainSet),
-    allowlistDomains: current.allowlistDomains || [],
-    regexRules: Array.from(regexMap.values()),
-    appliedAt: new Date().toISOString(),
-  };
+    const current = await getActiveRuleSet(storageLocal);
+    const history = await getRuleHistory(storageLocal);
 
-  // Atomic swap: only persist & push history after DNR update succeeds
-  await syncDynamicRules(nextRuleSet, dnr);
+    const hashSet = new Set(current.domainHashes || []);
+    for (const h of patch.addDomainHashes || []) {
+      if (typeof h === "string" && h.startsWith("sha256:")) hashSet.add(h);
+    }
 
-  const nextHistory = [current, ...history].slice(0, MAX_HISTORY);
-  if (storageLocal) {
-    await storageLocal.set({
-      [STORAGE_ACTIVE_KEY]: nextRuleSet,
-      [STORAGE_HISTORY_KEY]: nextHistory,
-    });
-  }
+    const domainSet = new Set(current.domains || []);
+    for (const d of patch.addDomains || []) {
+      const clean = normalizeHost(d);
+      if (clean && !isProtectedHost(clean)) domainSet.add(clean);
+    }
 
-  return {
-    applied: true,
-    rulesVersion: nextRuleSet.rulesVersion,
-    rejectedRegex,
-    domainCount: nextRuleSet.domains.length,
-    hashCount: nextRuleSet.domainHashes.length,
-  };
+    const removedIds = new Set(patch.removeRuleIds || []);
+    const regexMap = new Map(
+      (current.regexRules || [])
+        .filter((r) => r?.ruleId && !removedIds.has(r.ruleId))
+        .map((r) => [r.ruleId, r])
+    );
+
+    let rejectedRegex = 0;
+    for (const candidate of patch.addRegex || []) {
+      if (!candidate?.ruleId || !candidate?.pattern) continue;
+      const supported = await checkDnrRegexSupport(candidate.pattern, dnr);
+      if (supported) {
+        regexMap.set(candidate.ruleId, candidate);
+      } else {
+        rejectedRegex += 1;
+      }
+    }
+
+    const nextRuleSet = {
+      rulesVersion: patch.newVersion,
+      patchId: patch.patchId || `patch-${patch.newVersion}`,
+      domainHashes: Array.from(hashSet),
+      domains: Array.from(domainSet),
+      allowlistDomains: current.allowlistDomains || [],
+      regexRules: Array.from(regexMap.values()),
+      appliedAt: new Date().toISOString(),
+    };
+
+    // Atomic swap: only persist & push history after DNR update succeeds
+    await syncDynamicRules(nextRuleSet, dnr);
+
+    const nextHistory = [current, ...history].slice(0, MAX_HISTORY);
+    if (storageLocal) {
+      await storageLocal.set({
+        [STORAGE_ACTIVE_KEY]: nextRuleSet,
+        [STORAGE_HISTORY_KEY]: nextHistory,
+      });
+    }
+
+    return {
+      applied: true,
+      rulesVersion: nextRuleSet.rulesVersion,
+      rejectedRegex,
+      domainCount: nextRuleSet.domains.length,
+      hashCount: nextRuleSet.domainHashes.length,
+    };
+  });
 }
 
 export async function rollbackToPreviousVersion({
   storageLocal = globalThis.chrome?.storage?.local,
   dnr = globalThis.chrome?.declarativeNetRequest,
 } = {}) {
-  const history = await getRuleHistory(storageLocal);
-  if (history.length === 0) {
-    return { rolledBack: false, reason: "no_previous_snapshot" };
-  }
-  const [previous, ...rest] = history;
-  await syncDynamicRules(previous, dnr);
-  if (storageLocal) {
-    await storageLocal.set({
-      [STORAGE_ACTIVE_KEY]: previous,
-      [STORAGE_HISTORY_KEY]: rest,
-    });
-  }
-  return { rolledBack: true, rulesVersion: previous.rulesVersion };
+  return withDnrLock(async () => {
+    const history = await getRuleHistory(storageLocal);
+    if (history.length === 0) {
+      return { rolledBack: false, reason: "no_previous_snapshot" };
+    }
+    const [previous, ...rest] = history;
+    await syncDynamicRules(previous, dnr);
+    if (storageLocal) {
+      await storageLocal.set({
+        [STORAGE_ACTIVE_KEY]: previous,
+        [STORAGE_HISTORY_KEY]: rest,
+      });
+    }
+    return { rolledBack: true, rulesVersion: previous.rulesVersion };
+  });
 }

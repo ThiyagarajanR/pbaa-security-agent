@@ -66,10 +66,30 @@ export async function incrementFailOpenCount(storageSession = globalThis.chrome?
   return health;
 }
 
-export async function recordSyncSuccess(storageSession = globalThis.chrome?.storage?.session) {
+export async function recordRuleEvalLatency(
+  latencyMs,
+  storageSession = globalThis.chrome?.storage?.session
+) {
+  const numeric = Number(latencyMs);
+  if (!Number.isFinite(numeric) || numeric < 0) return null;
+  const health = await getHealth(storageSession);
+  health.lastRuleEvalLatencyMs = Number(numeric.toFixed(3));
+  if (storageSession) {
+    await storageSession.set({ [HEALTH_KEY]: health });
+  }
+  return health;
+}
+
+export async function recordSyncSuccess(
+  storageSession = globalThis.chrome?.storage?.session,
+  lastRuleEvalLatencyMs = undefined
+) {
   const health = await getHealth(storageSession);
   health.lastSyncMs = Date.now();
   health.consecutiveErrors = 0;
+  if (typeof lastRuleEvalLatencyMs === "number" && Number.isFinite(lastRuleEvalLatencyMs) && lastRuleEvalLatencyMs >= 0) {
+    health.lastRuleEvalLatencyMs = Number(lastRuleEvalLatencyMs.toFixed(3));
+  }
   if (storageSession) {
     await storageSession.set({ [HEALTH_KEY]: health });
   }

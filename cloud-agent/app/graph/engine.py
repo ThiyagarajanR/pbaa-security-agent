@@ -167,7 +167,9 @@ class GraphEngine:
             if output.confidence < 0.75 and hop_count < self.max_hops and remaining > 2.5:
                 hop_count += 1
                 t_cor = time.perf_counter()
-                fleet_signals = await self.corroboration_node.corroborate(event)
+                fleet_signals = await self.corroboration_node.corroborate(
+                    event, tenant_id=tenant_id
+                )
                 cor_ms = round((time.perf_counter() - t_cor) * 1000, 1)
                 trace.append(
                     {
@@ -230,11 +232,19 @@ class GraphEngine:
         try:
             verdict = await asyncio.wait_for(_run_graph(), timeout=self.deadline_sec)
         except asyncio.TimeoutError:
-            fallback_action = "FLAG" if context.score >= 0.40 else "ALLOW"
+            if context.score >= 0.80:
+                fallback_action = "BLOCK"
+                fallback_confidence = 0.85
+            elif context.score >= 0.40:
+                fallback_action = "FLAG"
+                fallback_confidence = 0.60
+            else:
+                fallback_action = "ALLOW"
+                fallback_confidence = 0.55
             verdict = EventVerdict(
                 event_id=event.event_id,
                 action=fallback_action,  # type: ignore[arg-type]
-                confidence=0.60 if fallback_action == "FLAG" else 0.55,
+                confidence=fallback_confidence,
                 hop_count=min(self.max_hops, max(1, len(trace))),
                 reason="Graph deadline exceeded; returned deterministic safe fallback.",
                 timeout_fallback=True,

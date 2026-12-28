@@ -7,21 +7,46 @@
   "use strict";
 
   const CANARY_RE = /PBAA_CANARY_[a-zA-Z0-9]+/;
+  const CANARY_TTL_MS = 5 * 60 * 1000;
   let lastCanaryReadEvent = null;
+  let lastRulesVersion = "";
 
   function makeId(prefix) {
     return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function getLastCanaryRead() {
+    if (!lastCanaryReadEvent) return null;
+    if (Date.now() - lastCanaryReadEvent.recordedAtMs > CANARY_TTL_MS) {
+      lastCanaryReadEvent = null;
+      return null;
+    }
+    return lastCanaryReadEvent;
   }
 
   function detectOriginType(el) {
     const tagged = el?.closest?.("[data-origin]");
     if (tagged) {
       const val = tagged.getAttribute("data-origin");
-      if (["user_direct", "internal_app", "external_untrusted", "redirect_chain"].includes(val)) {
+      // Never blindly trust page-controlled [data-origin="internal_app"] or "user_direct".
+      if (val === "external_untrusted" || val === "redirect_chain") {
         return val;
       }
     }
     return "external_untrusted";
+  }
+
+  async function sendSignal(payload) {
+    try {
+      const res = await chrome.runtime.sendMessage(payload);
+      if (res?.ok && res.rulesVersion) {
+        lastRulesVersion = res.rulesVersion;
+      }
+      return res || null;
+    } catch {
+      // Extension context may be invalidated during reload
+      return null;
+    }
   }
 
   function recordCanaryRead(target, text) {
@@ -33,6 +58,7 @@
       originType,
       originSource: window.location.origin,
       timestamp: new Date().toISOString(),
+      recordedAtMs: Date.now(),
     };
     const payload = {
       type: "PBAA_SIGNAL",
@@ -51,18 +77,19 @@
       },
     };
     console.info("[PBAA provenance] canary read observed", payload);
-    try {
-      chrome.runtime.sendMessage(payload).catch?.(() => {});
-    } catch {
-      // Extension context may be invalidated during reload
-    }
+    void sendSignal(payload).then((res) => {
+      if (res?.ok && res.rulesVersion) {
+        console.info("[PBAA provenance] checked with saved rules", res.rulesVersion);
+      }
+    });
   }
 
   // Expose lightweight bridge on content-script isolated world for prompt_guard.js
   globalThis.__PBAA_PROVENANCE__ = {
     CANARY_RE,
     makeId,
-    getLastCanaryRead: () => lastCanaryReadEvent,
+    getLastCanaryRead,
+    getLastRulesVersion: () => lastRulesVersion,
     recordCanaryRead,
   };
 
@@ -74,7 +101,8 @@
   document.addEventListener(
     "submit",
     (ev) => {
-      if (!lastCanaryReadEvent) return;
+      const priorRead = getLastCanaryRead();
+      if (!priorRead) return;
       const eventId = makeId("egress");
       const form = ev.target;
       let actionHost = window.location.hostname;
@@ -87,9 +115,9 @@
       const payload = {
         type: "PBAA_SIGNAL",
         eventId,
-        parentEventId: lastCanaryReadEvent.eventId,
-        originType: lastCanaryReadEvent.originType,
-        originSource: lastCanaryReadEvent.originSource,
+        parentEventId: priorRead.eventId,
+        originType: priorRead.originType,
+        originSource: priorRead.originSource,
         host: window.location.hostname,
         threatCategory: "canary_egress",
         hasCanary: true,
@@ -102,11 +130,11 @@
         },
       };
       console.info("[PBAA provenance] linked canary egress", payload);
-      try {
-        chrome.runtime.sendMessage(payload).catch?.(() => {});
-      } catch {
-        // ignore
-      }
+      void sendSignal(payload).then((res) => {
+        if (res?.ok && res.verdict === "BLOCK") {
+          console.warn("[PBAA provenance] blocked by saved rules", res.rulesVersion || lastRulesVersion);
+        }
+      });
     },
     true
   );

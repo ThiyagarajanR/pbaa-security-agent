@@ -10,10 +10,14 @@ class CorroborationNode:
     def __init__(self, store: TelemetryStore) -> None:
         self.store = store
 
-    async def corroborate(self, event: SecurityEvent) -> dict:
-        same_hash = await self.store.query_by_domain_hash(event.domain_hash, limit=20)
+    async def corroborate(self, event: SecurityEvent, *, tenant_id: str) -> dict:
+        same_hash = await self.store.query_by_domain_hash(
+            event.domain_hash, tenant_id=tenant_id, limit=20
+        )
         same_origin = (
-            await self.store.query_recent_cluster(event.origin_source, limit=20)
+            await self.store.query_recent_cluster(
+                event.origin_source, tenant_id=tenant_id, limit=20
+            )
             if event.origin_source
             else []
         )

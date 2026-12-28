@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run PBAA's 20-case golden evaluation suite against local app or live Cloud Run URL."""
+"""Run PBAA's golden evaluation suite against local app or live Cloud Run URL."""
 
 from __future__ import annotations
 
@@ -41,7 +41,11 @@ def _build_event(case: dict) -> dict:
     }
 
 
-def run_evals(target_url: str | None = None, token: str | None = None) -> int:
+def run_evals(
+    target_url: str | None = None,
+    token: str | None = None,
+    tenant_id: str = "org-default",
+) -> int:
     dataset_path = Path(__file__).resolve().parent / "golden_dataset.json"
     dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
     cases = dataset["cases"]
@@ -63,7 +67,7 @@ def run_evals(target_url: str | None = None, token: str | None = None) -> int:
             agent_tokens={
                 _sha256(raw_tok): {
                     "agent_id": "eval-runner",
-                    "tenant_id": "eval",
+                    "tenant_id": tenant_id,
                     "revoked": False,
                 }
             },
@@ -85,10 +89,15 @@ def run_evals(target_url: str | None = None, token: str | None = None) -> int:
         cat = case["category"]
 
         if cat == "redos":
+            expected_valid = bool(case["expectedValid"])
             ok, reason = validate_regex_re2(case["pattern"])
-            success = ok == case["expectedValid"]
+            success = bool(ok) is expected_valid
             status = "PASS" if success else "FAIL"
-            print(f"[{status}] {cid:<10} ({cat:<16}) valid={ok} reason={reason}")
+            label = "allow_safe" if expected_valid else "reject_redos"
+            print(
+                f"[{status}] {cid:<12} ({cat:<16}) {label:<12} "
+                f"valid={ok} expected={expected_valid} reason={reason}"
+            )
             passed += int(success)
             failed += int(not success)
             continue
@@ -96,14 +105,14 @@ def run_evals(target_url: str | None = None, token: str | None = None) -> int:
         payload = {"rulesVersion": rules_version, "events": [_build_event(case)]}
         if endpoint == "/verify-and-sync":
             payload["agentId"] = "eval-runner"
-            payload["tenantId"] = "eval"
+            payload["tenantId"] = tenant_id
 
         t0 = time.perf_counter()
         resp = post(payload)
         elapsed_ms = int((time.perf_counter() - t0) * 1000)
 
         if resp.status_code != 200:
-            print(f"[FAIL] {cid:<10} ({cat:<16}) HTTP {resp.status_code}: {resp.text}")
+            print(f"[FAIL] {cid:<12} ({cat:<16}) HTTP {resp.status_code}: {resp.text}")
             failed += 1
             continue
 
@@ -120,12 +129,12 @@ def run_evals(target_url: str | None = None, token: str | None = None) -> int:
             elapsed_ms < 8000,
         ]
         if case.get("expectPatch"):
-            checks.append(patch is not None or action == "BLOCK")
+            checks.append(patch is not None)
 
         success = all(checks)
         status = "PASS" if success else "FAIL"
         print(
-            f"[{status}] {cid:<10} ({cat:<16}) action={action:<5} conf={verdict['confidence']:.2f} "
+            f"[{status}] {cid:<12} ({cat:<16}) action={action:<5} conf={verdict['confidence']:.2f} "
             f"hops={hops} latency={elapsed_ms}ms patch={'yes' if patch else 'no'}"
         )
         passed += int(success)
@@ -139,5 +148,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run PBAA golden eval suite")
     parser.add_argument("--url", default=None, help="Optional live Cloud Run base URL")
     parser.add_argument("--token", default=None, help="Optional Bearer token for /verify-and-sync")
+    parser.add_argument(
+        "--tenant-id",
+        default="org-default",
+        help="Tenant ID sent with /verify-and-sync (default: org-default)",
+    )
     args = parser.parse_args()
-    raise SystemExit(run_evals(target_url=args.url, token=args.token))
+    raise SystemExit(
+        run_evals(target_url=args.url, token=args.token, tenant_id=args.tenant_id)
+    )

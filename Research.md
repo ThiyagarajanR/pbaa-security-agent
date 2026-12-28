@@ -294,7 +294,27 @@ flowchart LR
 
 ---
 
-## 6. Human Review Gate #1 — Sign-Off Checklist
+## 7. Google DeepMind Research Grounding & Applied Safeguards
+
+PBAA's prompt-injection and data-provenance defenses directly incorporate design principles from recent **Google DeepMind** security research:
+
+1. **CaMeL — *"Defeating Prompt Injections by Design"***  
+   *Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, Florian Tramèr (Google DeepMind & ETH Zurich, 2025 — [arXiv:2503.18813](https://arxiv.org/abs/2503.18813), IEEE SaTML).*  
+   - **Principle:** Separate trusted control flow from untrusted external data via Information Flow Control (taint tracking) and deterministic capability policies rather than relying on an LLM to "ignore" attacker instructions.
+   - **Applied in PBAA:** `ContextNode` (`cloud-agent/app/graph/context_node.py`), `GeminiVerifyNode` (`gemini_node.py`), and `evaluateEvent` (`local-agent/background/evaluator.js`) enforce a deterministic **CaMeL Taint-Egress Capability Policy** — whenever data carries untrusted lineage (`parentEventId` + `originType == "external_untrusted"`) and attempts cross-origin egress (`formActionMismatch` or external target host), it bypasses protected-domain fast-paths and enforces a deterministic `FLAG`/`BLOCK` floor that even an `ALLOW` LLM output cannot override.
+
+2. ***"Lessons from Defending Gemini Against Indirect Prompt Injections"***  
+   *Chongyang Shi, Jamie Hayes, Ilia Shumailov, Andreas Terzis, et al. (Google DeepMind, May 2025 — [arXiv:2505.14534](https://arxiv.org/abs/2505.14534)).*  
+   - **Principle:** Static delimiter fences and prompt-only defenses fail against adaptive attackers; defense-in-depth requires **spotlighting** untrusted inputs with unpredictable markers alongside runtime policy floors and continuous adversarial evaluation.
+   - **Applied in PBAA:** `GeminiVerifyNode._build_spotlighting_envelope()` generates a cryptographically random 64-bit hex nonce (`secrets.token_hex(8)`) per verification call, wrapping untrusted JSON inside `<untrusted_telemetry_<nonce>>...</untrusted_telemetry_<nonce>>` (with `<`/`>` escaped to `\u003c`/`\u003e`) and binding the exact nonce in `system_instruction` so forged closing tags can never break out of the data fence.
+
+3. **User Alignment Critic & Structured-Signal Separation** *(Google DeepMind / Chrome Agentic Browser Safeguards, 2025–2026)*  
+   - **Principle:** Minimize raw untrusted text exposure during high-stakes alignment checks by reducing page claims to structured enums/booleans first.
+   - **Applied in PBAA:** `ContextNode` resolves matched brand claims into a normalized `claimed_brand_id` enum alongside structured provenance/DOM booleans (`has_parent_lineage`, `tainted_cross_origin_egress`, `form_action_mismatch`) passed explicitly in the telemetry envelope.
+
+---
+
+## 8. Human Review Gate #1 — Sign-Off Checklist
 
 Per the **RPI (Research → Planning → Implementation)** workflow, please review and confirm these decisions before moving into Implementation:
 

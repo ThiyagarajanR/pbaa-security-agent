@@ -2,68 +2,136 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>PBAA Shield Status</title>
+    <title>PBAA Browser Shield</title>
     <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --subtle: #f1f3f4;
+        --border: #7a7f87;
+        --text: #202124;
+        --muted: #5f6368;
+        --blue: #1a73e8;
+        --blue-tonal: #e8f0fe;
+        --blue-text: #1967d2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1e1f20;
+          --subtle: #282a2c;
+          --border: #6b7075;
+          --text: #e8eaed;
+          --muted: #9aa0a6;
+          --blue: #8ab4f8;
+          --blue-tonal: #1f2b42;
+          --blue-text: #8ab4f8;
+        }
+      }
       body {
         width: 300px;
         margin: 0;
-        padding: 12px 14px;
-        background: #0d111d;
-        color: #eef2ff;
-        font-family: system-ui, -apple-system, sans-serif;
+        padding: 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         font-size: 13px;
       }
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--blue-tonal);
+        color: var(--blue-text);
+        font-size: 11px;
+        font-weight: 600;
+      }
       h1 {
-        margin: 0 0 8px;
+        margin: 0;
         font-size: 14px;
-        color: #93b4ff;
+        font-weight: 500;
       }
       .row {
         display: flex;
         justify-content: space-between;
-        padding: 5px 0;
-        border-bottom: 1px solid #222b49;
+        align-items: center;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--subtle);
+        color: var(--muted);
       }
       .mono {
-        font-family: ui-monospace, SFMono-Regular, monospace;
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 500;
       }
       .actions {
         display: flex;
-        gap: 6px;
-        margin-top: 10px;
+        gap: 8px;
+        margin-top: 14px;
       }
       button {
         flex: 1;
-        border: 1px solid #334272;
-        border-radius: 6px;
-        background: #1a2342;
-        color: #eef2ff;
-        padding: 6px 8px;
+        border-radius: 999px;
+        padding: 7px 10px;
         font-size: 12px;
+        font-weight: 500;
         cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
       }
-      button:hover {
-        border-color: #5b8cff;
+      #sync-btn {
+        background: var(--blue);
+        border-color: transparent;
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        #sync-btn {
+          color: #0b1a33;
+        }
+      }
+      button:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      #rollback-btn:hover:not(:disabled) {
+        background: var(--subtle);
       }
       #status-msg {
-        margin-top: 8px;
+        margin-top: 10px;
         font-size: 11px;
-        color: #9fb0db;
+        color: var(--muted);
+        min-height: 14px;
       }
     </style>
   </head>
   <body>
-    <h1>PBAA Local Reflex Agent</h1>
-    <div class="row"><span>Rules Version</span><strong id="rules-ver" class="mono">…</strong></div>
-    <div class="row"><span>Blocked Domains</span><strong id="blocked-domains" class="mono">0</strong></div>
-    <div class="row"><span>Blocked Hashes</span><strong id="blocked-hashes" class="mono">0</strong></div>
-    <div class="row"><span>Ring Buffer</span><strong id="ring-count" class="mono">0 / 300</strong></div>
-    <div class="row"><span>Fail-Open Count</span><strong id="fail-open" class="mono">0</strong></div>
-    <div class="actions">
-      <button type="button" id="sync-btn">Sync Now</button>
-      <button type="button" id="rollback-btn">Rollback Rule Version</button>
+    <div class="header">
+      <div class="dot" aria-hidden="true">PB</div>
+      <h1>PBAA Browser Shield</h1>
     </div>
-    <div id="status-msg"></div>
+    <div class="row"><span>Saved rules</span><strong id="rules-ver" class="mono">…</strong></div>
+    <div class="row"><span>Blocked sites</span><strong id="blocked-domains" class="mono">0</strong></div>
+    <div class="row"><span>Private site blocks</span><strong id="blocked-hashes" class="mono">0</strong></div>
+    <div class="row"><span>Recent checks</span><strong id="ring-count" class="mono">0 / 300</strong></div>
+    <div class="row"><span>Allowed offline</span><strong id="fail-open" class="mono">0</strong></div>
+    <div class="actions">
+      <button type="button" id="sync-btn">Sync</button>
+      <button type="button" id="rollback-btn">Undo last change</button>
+    </div>
+    <div id="status-msg" role="status" aria-live="polite"></div>
     <script src="popup.js"></script>
   </body>
 </html>

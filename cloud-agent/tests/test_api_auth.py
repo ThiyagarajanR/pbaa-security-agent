@@ -91,7 +91,7 @@ def test_judge_sandbox_serves_html():
     client = _make_app()
     res = client.get("/")
     assert res.status_code == 200
-    assert "PBAA Hybrid Browser Security Agent" in res.text
+    assert "PBAA Browser Safety" in res.text
 
 
 def test_verify_and_sync_requires_token():

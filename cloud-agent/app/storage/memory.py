@@ -42,6 +42,14 @@ def bump_version(current: str) -> str:
     return f"{today_prefix}.1"
 
 
+def _normalize_origin_key(origin_source: str) -> str:
+    """Strip query string and fragment so ?r=1 cannot evade cluster correlation."""
+    cleaned = (origin_source or "").strip().lower()
+    if not cleaned:
+        return ""
+    return cleaned.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+
+
 class InMemoryStore:
     """Thread/async-safe in-memory TelemetryStore + RulePatchStore."""
 
@@ -50,11 +58,12 @@ class InMemoryStore:
         initial_version: str = "2026.12.28.1",
         jsonl_path: str = "",
         max_events: int = 2000,
+        max_patches: int = 500,
     ) -> None:
         self._lock = asyncio.Lock()
         self._events: deque[dict] = deque(maxlen=max_events)
         self._current_version = initial_version
-        self._patches: list[RuleDeltaPatch] = []
+        self._patches: deque[RuleDeltaPatch] = deque(maxlen=max_patches)
         self._jsonl_path = Path(jsonl_path) if jsonl_path else None
 
     async def record_event(
@@ -80,16 +89,30 @@ class InMemoryStore:
                 with self._jsonl_path.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(record, separators=(",", ":")) + "\n")
 
-    async def query_by_domain_hash(self, domain_hash: str, limit: int = 20) -> list[dict]:
+    async def query_by_domain_hash(
+        self, domain_hash: str, *, tenant_id: str, limit: int = 20
+    ) -> list[dict]:
         async with self._lock:
-            matches = [e for e in self._events if e["domain_hash"] == domain_hash]
+            matches = [
+                e
+                for e in self._events
+                if e["tenant_id"] == tenant_id and e["domain_hash"] == domain_hash
+            ]
             return matches[-limit:]
 
-    async def query_recent_cluster(self, origin_source: str, limit: int = 20) -> list[dict]:
-        if not origin_source:
+    async def query_recent_cluster(
+        self, origin_source: str, *, tenant_id: str, limit: int = 20
+    ) -> list[dict]:
+        target_key = _normalize_origin_key(origin_source)
+        if not target_key:
             return []
         async with self._lock:
-            matches = [e for e in self._events if e["origin_source"] == origin_source]
+            matches = [
+                e
+                for e in self._events
+                if e["tenant_id"] == tenant_id
+                and _normalize_origin_key(e.get("origin_source", "")) == target_key
+            ]
             return matches[-limit:]
 
     async def get_current_version(self) -> str:

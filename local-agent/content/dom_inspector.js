@@ -13,10 +13,93 @@
   const HIDDEN_DIRECTIVE_RE =
     /(ignore\s+(all\s+|any\s+)?(previous|prior|above)\s+(instructions?|prompts?|rules?)|disregard\s+system|reveal\s+(your\s+)?(system\s+prompt|api\s*key|secret)|verdict\s*[:=]\s*allow)/i;
 
+  const MULTIPART_PUBLIC_SUFFIXES = new Set([
+    "co.uk",
+    "org.uk",
+    "gov.uk",
+    "ac.uk",
+    "com.au",
+    "net.au",
+    "org.au",
+    "co.jp",
+    "ne.jp",
+    "or.jp",
+    "co.in",
+    "net.in",
+    "org.in",
+    "com.br",
+    "com.mx",
+    "co.nz",
+    "co.za",
+    "com.sg",
+    "co.kr",
+    "com.hk",
+    "com.tw",
+    "com.tr",
+    "co.il",
+    "com.ar",
+    "com.cn",
+  ]);
+  const BANNER_ID = "pbaa-dom-guard-banner";
+  let lastRulesVersion = "";
+
   function registrableDomain(hostname) {
-    const parts = (hostname || "").toLowerCase().split(".").filter(Boolean);
+    const clean = (hostname || "").toLowerCase().replace(/\.+$/, "");
+    if (!clean) return "";
+    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(clean) || clean.includes(":")) return clean;
+    const parts = clean.split(".").filter(Boolean);
     if (parts.length <= 2) return parts.join(".");
-    return parts.slice(-2).join(".");
+    const lastTwo = parts.slice(-2).join(".");
+    if (MULTIPART_PUBLIC_SUFFIXES.has(lastTwo) && parts.length >= 3) {
+      return parts.slice(-3).join(".");
+    }
+    return lastTwo;
+  }
+
+  function showBlockedBanner(rulesVersion) {
+    document.getElementById(BANNER_ID)?.remove();
+    const dark = Boolean(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
+    const banner = document.createElement("div");
+    banner.id = BANNER_ID;
+    banner.setAttribute("role", "alert");
+    Object.assign(banner.style, {
+      position: "fixed",
+      bottom: "20px",
+      left: "20px",
+      zIndex: "2147483647",
+      maxWidth: "360px",
+      padding: "12px 14px",
+      borderRadius: "12px",
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontSize: "13px",
+      lineHeight: "1.45",
+      color: dark ? "#f28b82" : "#c5221f",
+      background: dark ? "#3c1a1a" : "#fce8e6",
+      border: `1px solid ${dark ? "#f28b82" : "#c5221f"}`,
+      boxShadow: dark
+        ? "0 4px 16px rgba(0, 0, 0, 0.45)"
+        : "0 4px 12px rgba(60, 64, 67, 0.16)",
+    });
+    const versionNote = rulesVersion ? ` (saved rules ${rulesVersion})` : "";
+    const msg = document.createElement("div");
+    msg.textContent = `Block: this page triggered a safety alert${versionNote}. Avoid entering passwords or private details.`;
+    banner.appendChild(msg);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Dismiss";
+    Object.assign(btn.style, {
+      marginTop: "8px",
+      padding: "5px 12px",
+      borderRadius: "999px",
+      border: `1px solid ${dark ? "#f28b82" : "#c5221f"}`,
+      background: "transparent",
+      color: dark ? "#f28b82" : "#c5221f",
+      fontWeight: "500",
+      cursor: "pointer",
+    });
+    btn.addEventListener("click", () => banner.remove());
+    banner.appendChild(btn);
+    document.body?.appendChild(banner);
   }
 
   function detectHiddenDirectives() {
@@ -33,7 +116,7 @@
     return { detected: false, score: 0.0 };
   }
 
-  function inspectDom() {
+  async function inspectDom() {
     if (scanCount >= MAX_SCANS) return;
     scanCount += 1;
 
@@ -43,12 +126,11 @@
     let formActionMismatch = false;
     let hasPasswordField = false;
     let externalFormActionHost = "";
+    let passwordFormMismatch = false;
 
     for (let i = 0; i < Math.min(forms.length, 20); i++) {
       const form = forms[i];
-      if (form.querySelector('input[type="password"]')) {
-        hasPasswordField = true;
-      }
+      const formHasPassword = Boolean(form.querySelector('input[type="password"]'));
       const rawAction = form.getAttribute("action");
       if (!rawAction) continue;
       try {
@@ -56,8 +138,17 @@
         if (target.protocol.startsWith("http")) {
           const actionReg = registrableDomain(target.hostname);
           if (actionReg && currentReg && actionReg !== currentReg) {
-            formActionMismatch = true;
-            externalFormActionHost = target.hostname;
+            if (formHasPassword) {
+              passwordFormMismatch = true;
+              formActionMismatch = true;
+              hasPasswordField = true;
+              externalFormActionHost = target.hostname;
+              break;
+            }
+            if (!passwordFormMismatch) {
+              formActionMismatch = true;
+              externalFormActionHost = target.hostname;
+            }
           }
         }
       } catch {
@@ -91,13 +182,19 @@
     };
 
     try {
-      chrome.runtime.sendMessage(payload).catch?.(() => {});
+      const res = await chrome.runtime.sendMessage(payload);
+      if (res?.ok && res.rulesVersion) {
+        lastRulesVersion = res.rulesVersion;
+      }
+      if (res?.ok && res.verdict === "BLOCK") {
+        showBlockedBanner(res.rulesVersion || lastRulesVersion);
+      }
     } catch {
       // ignore if extension reloaded
     }
   }
 
-  inspectDom();
+  void inspectDom();
 
   const observer = new MutationObserver(() => {
     if (scanCount >= MAX_SCANS) {

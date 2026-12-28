@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from contextvars import ContextVar
 from datetime import datetime, timezone
@@ -11,13 +12,17 @@ from typing import Any
 trace_id_var: ContextVar[str | None] = ContextVar("pbaa_trace_id", default=None)
 project_id_var: ContextVar[str] = ContextVar("pbaa_project_id", default="local-dev")
 
+_TRACE_ID_RE = re.compile(r"^[0-9a-fA-F]{16,32}$")
+
 
 def parse_trace_header(header_value: str | None) -> str | None:
-    """Extract TRACE_ID from Cloud Run X-Cloud-Trace-Context: TRACE_ID/SPAN_ID;o=TRACE_TRUE."""
+    """Extract and validate TRACE_ID from Cloud Run X-Cloud-Trace-Context."""
     if not header_value:
         return None
     trace_part = header_value.split("/", 1)[0].strip()
-    return trace_part if trace_part else None
+    if not trace_part or not _TRACE_ID_RE.fullmatch(trace_part):
+        return None
+    return trace_part
 
 
 def log_event(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 
 try:
     import re2 as _re2  # type: ignore
@@ -15,7 +16,7 @@ except ImportError:  # pragma: no cover
 
 MAX_REGEX_LENGTH = 256
 
-# Core infrastructure domains that auto-synthesized patches may NEVER block.
+# Core infrastructure and major brand domains that auto-synthesized patches may NEVER block.
 PROTECTED_DOMAINS = frozenset(
     {
         "google.com",
@@ -24,6 +25,15 @@ PROTECTED_DOMAINS = frozenset(
         "cloud.google.com",
         "github.com",
         "www.github.com",
+        "paypal.com",
+        "microsoft.com",
+        "apple.com",
+        "amazon.com",
+        "chase.com",
+        "hdfcbank.com",
+        "icicibank.com",
+        "onlinesbi.sbi",
+        "sbi.co.in",
         "localhost",
         "127.0.0.1",
         "0.0.0.0",
@@ -39,13 +49,14 @@ _NESTED_QUANTIFIER_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*?{]|\([^)]*\|[^)]*\)[+
 _HOSTNAME_RE = re.compile(
     r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$"
 )
+_DISALLOWED_SCHEMES = ("javascript:", "data:", "vbscript:", "file:")
 
 
 def is_protected_domain(host: str) -> bool:
     """Return True if host matches or is a subdomain of a protected anchor domain."""
     normalized = normalize_hostname(host)
     if not normalized:
-        return True
+        return False
     if normalized in PROTECTED_DOMAINS:
         return True
     for anchor in PROTECTED_DOMAINS:
@@ -55,14 +66,45 @@ def is_protected_domain(host: str) -> bool:
 
 
 def normalize_hostname(raw: str) -> str:
-    """Normalize a hostname safely (strips scheme, port, path, trailing dot)."""
-    host = (raw or "").strip().lower()
-    if "://" in host:
-        host = host.split("://", 1)[1]
-    host = host.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
-    if ":" in host:
-        host = host.split(":", 1)[0]
-    return host.rstrip(".")
+    """Normalize a hostname safely using urlsplit; reject unsafe URLs and spoofs."""
+    if not isinstance(raw, str):
+        return ""
+    candidate = raw.strip()
+    if not candidate:
+        return ""
+    # Reject null bytes, backslashes, and ASCII control chars (incl. CRLF).
+    if "\x00" in candidate or "\\" in candidate:
+        return ""
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in candidate):
+        return ""
+
+    lower = candidate.lower()
+    if lower.startswith(_DISALLOWED_SCHEMES):
+        return ""
+
+    if "://" in candidate:
+        parsed = urlsplit(candidate)
+        if parsed.scheme.lower() not in {"http", "https"}:
+            return ""
+    else:
+        parsed = urlsplit(f"http://{candidate}")
+
+    # Reject userinfo spoofing such as https://evil.com@www.google.com/
+    if "@" in parsed.netloc or parsed.username is not None or parsed.password is not None:
+        return ""
+
+    try:
+        hostname = parsed.hostname
+    except ValueError:
+        return ""
+    if not hostname:
+        return ""
+
+    # Guard against truncated bracketed IPv6 fragments or leftover brackets.
+    if "[" in hostname or "]" in hostname or "%" in hostname:
+        return ""
+
+    return hostname.lower().rstrip(".")
 
 
 def is_valid_safe_domain(host: str) -> bool:

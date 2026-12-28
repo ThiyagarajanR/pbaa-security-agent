@@ -18,6 +18,7 @@ import {
   getHealth,
   pushRingBuffer,
   readRingBuffer,
+  recordRuleEvalLatency,
   withFailOpenTimeout,
 } from "./ring_buffer.js";
 
@@ -31,6 +32,15 @@ async function recordRedirectHop(tabId, url) {
   map[tabId] = list.slice(-5);
   await chrome.storage.session.set({ [REDIRECT_KEY]: map });
   return map[tabId].length;
+}
+
+async function removeTabRedirects(tabId) {
+  const data = await chrome.storage.session.get({ [REDIRECT_KEY]: {} });
+  const map = data[REDIRECT_KEY] || {};
+  if (Object.prototype.hasOwnProperty.call(map, tabId)) {
+    delete map[tabId];
+    await chrome.storage.session.set({ [REDIRECT_KEY]: map });
+  }
 }
 
 async function handleNavigation(details) {
@@ -59,6 +69,7 @@ async function handleNavigation(details) {
     domainHash,
     sbHashPrefixes: sbPrefix ? [sbPrefix] : [],
     sanitizedHost: host,
+    url: details.url,
     threatCategory: "navigation",
     hasCanary: false,
     domSignals: {
@@ -76,12 +87,15 @@ async function handleNavigation(details) {
     { verdict: "ALLOW", reason: "fail_open_timeout", evalLatencyMs: 0 }
   );
 
-  await pushRingBuffer({
-    ...event,
-    verdict: evalResult.verdict,
-    reason: evalResult.reason,
-    ruleEvalLatencyMs: evalResult.evalLatencyMs,
-  });
+  await Promise.all([
+    pushRingBuffer({
+      ...event,
+      verdict: evalResult.verdict,
+      reason: evalResult.reason,
+      ruleEvalLatencyMs: evalResult.evalLatencyMs,
+    }),
+    recordRuleEvalLatency(evalResult.evalLatencyMs),
+  ]);
 
   if (evalResult.verdict === "BLOCK") {
     const blockedUrl = chrome.runtime.getURL(
@@ -102,7 +116,8 @@ async function handleNavigation(details) {
 }
 
 async function handleContentSignal(message, sender) {
-  const host = normalizeHost(message.host || sender?.url || "");
+  const senderUrl = sender?.url || "";
+  const host = normalizeHost(senderUrl);
   if (!host) return { ok: false, verdict: "ALLOW" };
 
   const [domainHash, sbPrefix, rawRuleSet] = await Promise.all([
@@ -121,6 +136,7 @@ async function handleContentSignal(message, sender) {
     domainHash,
     sbHashPrefixes: sbPrefix ? [sbPrefix] : [],
     sanitizedHost: host,
+    url: senderUrl,
     threatCategory: message.threatCategory || "dom_inspection",
     hasCanary: Boolean(message.hasCanary),
     domSignals: {
@@ -139,12 +155,15 @@ async function handleContentSignal(message, sender) {
     { verdict: "ALLOW", reason: "fail_open_timeout", evalLatencyMs: 0 }
   );
 
-  await pushRingBuffer({
-    ...event,
-    verdict: evalResult.verdict,
-    reason: evalResult.reason,
-    ruleEvalLatencyMs: evalResult.evalLatencyMs,
-  });
+  await Promise.all([
+    pushRingBuffer({
+      ...event,
+      verdict: evalResult.verdict,
+      reason: evalResult.reason,
+      ruleEvalLatencyMs: evalResult.evalLatencyMs,
+    }),
+    recordRuleEvalLatency(evalResult.evalLatencyMs),
+  ]);
 
   if (evalResult.verdict === "ALLOW_UNCERTAIN" || evalResult.verdict === "FLAG") {
     await enqueueEscalation({ ...event, localVerdict: evalResult.verdict });
@@ -184,6 +203,10 @@ chrome.webNavigation.onCommitted.addListener((details) => {
   }
 });
 
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void removeTabRedirects(tabId);
+});
+
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === HEARTBEAT_ALARM_NAME) {
     void flushQueue();
@@ -193,11 +216,23 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     try {
+      if (!sender || sender.id !== chrome.runtime.id) {
+        sendResponse({ ok: false, error: "unauthorized_sender" });
+        return;
+      }
+
+      const extensionOrigin = chrome.runtime.getURL("");
+      const isExtensionPage = Boolean(sender.url?.startsWith(extensionOrigin));
+
       switch (message?.type) {
         case "PBAA_SIGNAL":
           sendResponse(await handleContentSignal(message, sender));
           break;
         case "PBAA_GET_STATUS": {
+          if (!isExtensionPage) {
+            sendResponse({ ok: false, error: "forbidden_sender" });
+            break;
+          }
           const [ruleSet, ringBuffer, health] = await Promise.all([
             getActiveRuleSet(),
             readRingBuffer(),
@@ -212,13 +247,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             recentEvents: ringBuffer.slice(-5).reverse(),
             failOpenCount: health.failOpenCount,
             lastSyncMs: health.lastSyncMs,
+            lastRuleEvalLatencyMs: health.lastRuleEvalLatencyMs,
           });
           break;
         }
         case "PBAA_ROLLBACK":
+          if (!isExtensionPage) {
+            sendResponse({ ok: false, error: "forbidden_sender" });
+            break;
+          }
           sendResponse(await rollbackToPreviousVersion());
           break;
         case "PBAA_SYNC_NOW":
+          if (!isExtensionPage) {
+            sendResponse({ ok: false, error: "forbidden_sender" });
+            break;
+          }
           sendResponse(await flushQueue({ force: true }));
           break;
         default:

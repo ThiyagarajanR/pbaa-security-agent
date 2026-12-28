@@ -11,10 +11,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-# Run as non-root user
-RUN adduser --disabled-password --gecos "" appuser && chown -R appuser:appuser /app
+# Run as non-root user; keep /app owned by root:root (read-only for appuser)
+RUN adduser --disabled-password --gecos "" appuser \
+    && chown -R root:root /app \
+    && chmod -R a+rX,go-w /app
 USER appuser
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

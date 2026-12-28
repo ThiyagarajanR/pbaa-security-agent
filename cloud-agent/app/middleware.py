@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from typing import Callable
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -12,6 +13,76 @@ from .logging_utils import parse_trace_header, project_id_var, trace_id_var
 
 class _PayloadTooLarge(Exception):
     pass
+
+
+MAX_JSON_DEPTH = 64
+
+
+def _reject_non_standard_constant(value: str) -> None:
+    raise ValueError(f"Non-standard JSON numeric constant disallowed: {value}")
+
+
+def _check_json_safety(full_body: bytes) -> str | None:
+    """Reject lone UTF-16 surrogates, NaN/Infinity, and deeply nested JSON (C-04)."""
+    if not full_body:
+        return None
+    try:
+        text = full_body.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return "Request body must be valid UTF-8"
+
+    stripped = text.lstrip()
+    if not stripped or stripped[0] not in "{[":
+        return None
+
+    # Quick linear nesting depth guard before json.loads to avoid RecursionError
+    depth = 0
+    in_string = False
+    escaped = False
+    for ch in stripped:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch in "{[":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                return f"JSON nesting exceeds maximum depth ({MAX_JSON_DEPTH})"
+        elif ch in "}]":
+            depth = max(0, depth - 1)
+
+    try:
+        parsed = json.loads(text, parse_constant=_reject_non_standard_constant)
+    except RecursionError:
+        return f"JSON nesting exceeds maximum depth ({MAX_JSON_DEPTH})"
+    except ValueError as exc:
+        if "Non-standard JSON numeric constant" in str(exc):
+            return "NaN and Infinity numeric values are not allowed"
+        return None  # Let FastAPI return standard 422 JSON decode error details
+
+    # Reject lone UTF-16 surrogates and non-finite floats (e.g. 1e309 -> inf)
+    stack = [parsed]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, float) and not math.isfinite(item):
+            return "NaN and Infinity numeric values are not allowed"
+        if isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError:
+                return "Lone UTF-16 surrogate characters are not allowed"
+        elif isinstance(item, dict):
+            stack.extend(item.keys())
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    return None
 
 
 class PayloadSizeLimitMiddleware:
@@ -57,6 +128,13 @@ class PayloadSizeLimitMiddleware:
                 break
 
         full_body = b"".join(body_chunks)
+        content_type = headers.get(b"content-type", b"").decode("ascii", errors="ignore").lower()
+        if "application/json" in content_type or full_body.lstrip().startswith((b"{", b"[")):
+            err = _check_json_safety(full_body)
+            if err is not None:
+                await self._send_json_error(send, 400, err)
+                return
+
         sent = False
 
         async def replay_receive() -> Message:
@@ -70,13 +148,17 @@ class PayloadSizeLimitMiddleware:
 
     @staticmethod
     async def _send_413(send: Send) -> None:
-        body = json.dumps({"detail": "Payload exceeds maximum allowed size (1 MiB)"}).encode(
-            "utf-8"
+        await PayloadSizeLimitMiddleware._send_json_error(
+            send, 413, "Payload exceeds maximum allowed size (1 MiB)"
         )
+
+    @staticmethod
+    async def _send_json_error(send: Send, status_code: int, detail: str) -> None:
+        body = json.dumps({"detail": detail}).encode("utf-8")
         await send(
             {
                 "type": "http.response.start",
-                "status": 413,
+                "status": status_code,
                 "headers": [
                     (b"content-type", b"application/json"),
                     (b"content-length", str(len(body)).encode("ascii")),

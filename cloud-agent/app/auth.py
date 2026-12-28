@@ -6,7 +6,7 @@ import hashlib
 import hmac
 import math
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass
 
 from fastapi import HTTPException, Request, status
@@ -22,18 +22,45 @@ class AuthenticatedAgent:
 
 
 class SlidingWindowRateLimiter:
-    """In-memory per-key sliding-window rate limiter (MVP)."""
+    """Bounded in-memory per-key sliding-window rate limiter with expiry eviction."""
 
-    def __init__(self, limit_per_minute: int = 60, window_sec: float = 60.0) -> None:
+    def __init__(
+        self,
+        limit_per_minute: int = 60,
+        window_sec: float = 60.0,
+        max_buckets: int = 10_000,
+    ) -> None:
         self.limit_per_minute = max(1, limit_per_minute)
         self.window_sec = window_sec
-        self._buckets: dict[str, deque[float]] = {}
+        self.max_buckets = max(1, max_buckets)
+        self._buckets: OrderedDict[str, deque[float]] = OrderedDict()
+        self._ops = 0
+
+    def _evict_expired(self, cutoff: float) -> None:
+        stale_keys = [
+            k for k, dq in self._buckets.items() if not dq or dq[-1] <= cutoff
+        ]
+        for k in stale_keys:
+            self._buckets.pop(k, None)
 
     def check(self, key: str) -> tuple[bool, int]:
         """Return (allowed, retry_after_sec)."""
         now = time.monotonic()
         cutoff = now - self.window_sec
-        bucket = self._buckets.setdefault(key, deque())
+        self._ops += 1
+
+        if self._ops % 256 == 0 or len(self._buckets) >= self.max_buckets:
+            self._evict_expired(cutoff)
+
+        bucket = self._buckets.get(key)
+        if bucket is None:
+            while len(self._buckets) >= self.max_buckets:
+                self._buckets.popitem(last=False)
+            bucket = deque()
+            self._buckets[key] = bucket
+        else:
+            self._buckets.move_to_end(key)
+
         while bucket and bucket[0] <= cutoff:
             bucket.popleft()
         if len(bucket) >= self.limit_per_minute:
@@ -42,8 +69,17 @@ class SlidingWindowRateLimiter:
         bucket.append(now)
         return True, 0
 
+    def refund(self, key: str) -> None:
+        """Undo the most recent recorded hit for key (e.g. when a secondary check fails)."""
+        bucket = self._buckets.get(key)
+        if bucket:
+            bucket.pop()
+            if not bucket:
+                self._buckets.pop(key, None)
+
     def reset(self) -> None:
         self._buckets.clear()
+        self._ops = 0
 
 
 def hash_token(raw_token: str) -> str:
@@ -66,7 +102,14 @@ def verify_bearer_token(request: Request, settings: Settings) -> AuthenticatedAg
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    candidate_hash = hash_token(raw_token)
+    try:
+        candidate_hash = hash_token(raw_token)
+    except UnicodeEncodeError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Bearer token encoding",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     matched_meta: dict | None = None
     matched_hash: str = ""
     for stored_hash, meta in settings.agent_tokens.items():
@@ -97,8 +140,12 @@ def verify_bearer_token(request: Request, settings: Settings) -> AuthenticatedAg
     return AuthenticatedAgent(agent_id=agent_id, tenant_id=tenant_id, token_hash=matched_hash)
 
 
-def get_client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",", 1)[0].strip()
+def get_client_ip(request: Request, trusted_proxy_hops: int = 0) -> str:
+    """Return client IP, trusting X-Forwarded-For only when trusted_proxy_hops > 0."""
+    if trusted_proxy_hops > 0:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        if hops:
+            idx = -trusted_proxy_hops if len(hops) >= trusted_proxy_hops else 0
+            return hops[idx]
     return request.client.host if request.client else "unknown"

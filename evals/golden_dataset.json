@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "description": "PBAA 20-case golden evaluation suite covering false-positive guards, phishing DOM mismatch, prompt-injection resistance, hop caps, and ReDoS rejection.",
+  "description": "PBAA 21-case golden evaluation suite covering false-positive guards, phishing DOM mismatch, prompt-injection resistance, hop caps, safe-regex acceptance, and ReDoS rejection.",
   "cases": [
     {
       "id": "benign-01",
@@ -182,6 +182,12 @@
       "category": "redos",
       "pattern": "(?=.*password)(a|aa)+",
       "expectedValid": false
+    },
+    {
+      "id": "redos-pos-01",
+      "category": "redos",
+      "pattern": "^https://[a-z0-9-]+\\.example\\.test/login$",
+      "expectedValid": true
     }
   ]
 }

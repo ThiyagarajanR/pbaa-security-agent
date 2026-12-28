@@ -3,139 +3,167 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PBAA Security Agent — Judge Sandbox</title>
-    <link rel="stylesheet" href="/static/demo.css" />
+    <title>PBAA Browser Safety — Demo</title>
+    <link rel="stylesheet" href="/static/demo.css?v=4" />
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
         <div class="shield" aria-hidden="true">PB</div>
         <div>
-          <h1>PBAA Hybrid Browser Security Agent</h1>
-          <p class="subtitle">Zero-Install Judge Sandbox · Local Reflex (&lt; 5 ms) + Bounded Cloud Graph</p>
+          <h1>PBAA Browser Safety</h1>
+          <p class="subtitle">Checks websites and messages — Allow, Warn, or Block</p>
         </div>
       </div>
-      <div class="status-pills">
-        <span class="pill">Rules: <strong id="rules-version">loading…</strong></span>
-        <span class="pill">Local Cache: <strong id="local-cache-count">0</strong> hashes</span>
-        <span class="pill">Cloud Calls: <strong id="cloud-call-count">0</strong></span>
-        <button type="button" id="reset-btn" class="btn btn-ghost">Reset Sandbox</button>
+      <div class="status-pills" aria-live="polite">
+        <span class="pill">Rules <strong id="rules-version">…</strong></span>
+        <span class="pill">Saved blocks <strong id="local-cache-count">0</strong></span>
+        <span class="pill">Cloud checks <strong id="cloud-call-count">0</strong></span>
+        <button type="button" id="reset-btn" class="btn btn-ghost">Reset</button>
       </div>
     </header>
 
-    <main class="grid">
-      <!-- Panel 1: 2-Visit Phishing Immunity Demo -->
-      <section class="card" aria-labelledby="phish-title">
+    <nav class="tabs-bar" aria-label="Sections">
+      <div class="tabs" role="tablist" aria-label="Safety checks">
+        <button type="button" class="tab" role="tab" id="tab-website" aria-selected="true" aria-controls="panel-website" tabindex="0">
+          Website Check
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-message" aria-selected="false" aria-controls="panel-message" tabindex="-1">
+          Message Check
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-tracking" aria-selected="false" aria-controls="panel-tracking" tabindex="-1">
+          Copy &amp; Send
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-result" aria-selected="false" aria-controls="panel-result" tabindex="-1">
+          Latest Result
+        </button>
+      </div>
+    </nav>
+
+    <main class="panels">
+      <!-- 1: Website Check -->
+      <section class="card" id="panel-website" role="tabpanel" aria-labelledby="tab-website">
         <div class="card-head">
-          <h2 id="phish-title">1. Two-Visit Phishing Immunity</h2>
-          <span class="badge">Perceive → Decide → Act → Adapt</span>
+          <h2 id="phish-title">Website Check</h2>
+          <span class="badge">Allow, Warn, or Block</span>
         </div>
         <p class="desc">
-          <strong>Visit 1</strong> escalates sanitized metadata asynchronously to the bounded Cloud graph and receives a
-          <code>ruleDeltaPatch</code>. <strong>Visit 2</strong> blocks locally in <code>&lt; 5 ms</code> with
-          <strong>zero cloud calls</strong>.
+          First visit checks the website in the cloud. If it is unsafe, future visits are <strong>blocked instantly</strong> on your device.
         </p>
 
-        <div class="field-row">
-          <label for="phish-host">Target Host</label>
-          <input id="phish-host" type="text" value="secure-examplebank-login.test" />
-        </div>
-        <div class="field-row">
-          <label for="phish-brand">DOM Brand Claim</label>
-          <input id="phish-brand" type="text" value="ExampleBank" />
-        </div>
-        <div class="actions">
-          <button type="button" id="visit-btn" class="btn btn-primary">Simulate Visit</button>
-          <button type="button" id="benign-btn" class="btn btn-secondary">Test Benign Site (github.com)</button>
-          <button type="button" id="inject-brand-btn" class="btn btn-secondary">Test Prompt-Injected Brand</button>
-        </div>
+        <form id="visit-form" class="visit-form" novalidate>
+          <div class="field-row">
+            <label for="phish-host">Website</label>
+            <input id="phish-host" type="text" maxlength="255" placeholder="e.g. example.com" value="secure-examplebank-login.test" />
+          </div>
+          <div class="field-row">
+            <label for="phish-brand">Claims to be</label>
+            <input id="phish-brand" type="text" maxlength="120" placeholder="Optional brand name" value="ExampleBank" />
+          </div>
+          <div class="actions">
+            <button type="submit" id="visit-btn" class="btn btn-primary">Check site</button>
+            <button type="button" id="allow-site-btn" class="btn btn-secondary">Allow website</button>
+            <button type="button" id="benign-btn" class="btn btn-ghost">Try safe site</button>
+            <button type="button" id="inject-brand-btn" class="btn btn-ghost">Try trick site</button>
+          </div>
+        </form>
 
         <div id="visit-result" class="callout hidden" role="status" aria-live="polite"></div>
+        <ol id="visit-history" class="timeline" aria-live="polite"></ol>
 
-        <ol id="visit-history" class="timeline"></ol>
+        <div id="allowlist-section" class="allowlist-section" aria-live="polite">
+          <div class="allowlist-head">Allowed sites (your overrides)</div>
+          <ul id="allowlist-items" class="allowlist-items">
+            <li class="allowlist-empty muted">No overridden sites yet. Click "Allow website" to trust a false-positive site.</li>
+          </ul>
+        </div>
       </section>
 
-      <!-- Panel 2: AI Chat Prompt-Injection Simulator -->
-      <section class="card" aria-labelledby="pi-title">
+      <!-- 2: Message Check -->
+      <section class="card" id="panel-message" role="tabpanel" aria-labelledby="tab-message" hidden>
         <div class="card-head">
-          <h2 id="pi-title">2. AI Chat Prompt-Injection Guard</h2>
-          <span class="badge">Local Paste / Send Interceptor</span>
+          <h2 id="pi-title">Message Check</h2>
+          <span class="badge">Allow, Warn, or Block</span>
         </div>
         <p class="desc">
-          Simulates PBAA's content script guarding AI chat inputs locally without sending raw private message bodies to the cloud.
+          Paste any message before sending it to an AI chat. Checks happen privately on your device.
         </p>
 
-        <div class="chips">
-          <button type="button" class="chip" data-preset="benign">Benign prompt</button>
-          <button type="button" class="chip" data-preset="warn">Medium risk (Warning banner)</button>
-          <button type="button" class="chip" data-preset="block">High risk (Hard Block)</button>
+        <div class="chips" role="group" aria-label="Example messages">
+          <button type="button" class="chip" data-preset="benign">Safe example</button>
+          <button type="button" class="chip" data-preset="warn">Warning example</button>
+          <button type="button" class="chip" data-preset="block">Blocked example</button>
         </div>
 
-        <label class="sr-only" for="chat-input">Simulated AI chat prompt</label>
-        <textarea id="chat-input" rows="4" placeholder="Paste or select a preset prompt to test local prompt_guard evaluation…"></textarea>
+        <label class="sr-only" for="chat-input">Message to check</label>
+        <textarea id="chat-input" rows="4" placeholder="Type or paste a message to check…"></textarea>
         <div class="actions">
-          <button type="button" id="send-chat-btn" class="btn btn-primary">Send Prompt</button>
-          <span id="local-pi-latency" class="muted"></span>
+          <button type="button" id="send-chat-btn" class="btn btn-primary">Check message</button>
+          <span id="local-pi-latency" class="muted" aria-live="polite"></span>
         </div>
 
-        <div id="chat-banner" class="callout hidden" role="alert"></div>
+        <div id="chat-banner" class="callout hidden" role="status" aria-live="polite"></div>
       </section>
 
-      <!-- Panel 3: Canary Provenance Test -->
-      <section class="card" aria-labelledby="canary-title">
+      <!-- 3: Copy & Send Tracking -->
+      <section class="card" id="panel-tracking" role="tabpanel" aria-labelledby="tab-tracking" hidden>
         <div class="card-head">
-          <h2 id="canary-title">3. Canary Provenance Lineage (<code>PBAA_CANARY_9f2a</code>)</h2>
-          <span class="badge">Taint Tracking</span>
+          <h2 id="canary-title">Copy &amp; Send Tracking</h2>
+          <span class="badge">Tracks where text came from</span>
         </div>
         <p class="desc">
-          Demonstrates linking an untrusted webpage read event to a downstream copy/submit event via
-          <code>parentEventId</code> without storing raw user text.
+          Tests whether text copied from an untrusted webpage is still flagged if someone tries to send it out later.
         </p>
 
         <div class="canary-source" data-origin="external_untrusted">
-          <span class="tag">external_untrusted</span>
-          Untrusted article excerpt containing synthetic marker: <code>PBAA_CANARY_9f2a</code>
+          <span class="tag">Untrusted page</span>
+          Sample text with tracking code <code>PBAA_CANARY_9f2a</code>
         </div>
 
         <div class="actions">
-          <button type="button" id="canary-btn" class="btn btn-primary">Simulate Copy &amp; Send to Cloud</button>
+          <button type="button" id="canary-btn" class="btn btn-primary">Test copy &amp; send</button>
         </div>
 
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>eventId</th>
-              <th>parentEventId</th>
-              <th>originType</th>
-              <th>hasCanary</th>
-              <th>verdict</th>
-            </tr>
-          </thead>
-          <tbody id="provenance-body">
-            <tr><td colspan="5" class="muted">Click the button above to generate a 2-row provenance chain.</td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">Previous step</th>
+                <th scope="col">Source</th>
+                <th scope="col">Tracked?</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody id="provenance-body" aria-live="polite">
+              <tr><td colspan="5" class="muted">Click "Test copy &amp; send" to see the two-step check.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <!-- Panel 4: Live Trace & Patch Inspector -->
-      <section class="card" aria-labelledby="trace-title">
+      <!-- 4: Latest Result -->
+      <section class="card" id="panel-result" role="tabpanel" aria-labelledby="tab-result" hidden>
         <div class="card-head">
-          <h2 id="trace-title">4. Live Trace &amp; <code>ruleDeltaPatch</code> Inspector</h2>
-          <span class="badge">max_hops &le; 2 · deadline 8.0s</span>
+          <h2 id="trace-title">Latest Result</h2>
+          <span class="badge">Summary</span>
         </div>
         <p class="desc">
-          Exact JSON response from the bounded Cloud Reasoning graph (<code>/demo/verify</code>) or local reflex evaluator.
+          Quick summary of your last check. Open the section below only if you want raw technical output.
         </p>
-        <div class="metrics-strip">
-          <div><span class="muted">Verdict</span><strong id="m-verdict">—</strong></div>
-          <div><span class="muted">hopCount</span><strong id="m-hops">—</strong></div>
-          <div><span class="muted">latencyMs</span><strong id="m-latency">—</strong></div>
-          <div><span class="muted">source</span><strong id="m-source">—</strong></div>
+        <div class="metrics-strip" aria-live="polite">
+          <div><span class="muted">Result</span><strong id="m-verdict">—</strong></div>
+          <div><span class="muted">Steps</span><strong id="m-hops">—</strong></div>
+          <div><span class="muted">Time</span><strong id="m-latency">—</strong></div>
+          <div><span class="muted">Checked by</span><strong id="m-source">—</strong></div>
         </div>
-        <pre id="trace-json" class="code-box">{ "status": "waiting for event" }</pre>
+        <details class="details-toggle">
+          <summary>Show technical details (JSON)</summary>
+          <pre id="trace-json" class="code-box">{ "status": "waiting for your first check" }</pre>
+        </details>
       </section>
     </main>
 
-    <script src="/static/demo.js" defer></script>
+    <script src="/static/demo.js?v=4" defer></script>
   </body>
 </html>

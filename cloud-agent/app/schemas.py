@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
+
+_CTRL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]+")
 
 
 class CamelModel(BaseModel):
@@ -30,18 +33,18 @@ class DomSignals(CamelModel):
     form_action_mismatch: bool = False
     has_password_field: bool = False
     brand_claim: str = Field(default="", max_length=120)
-    prompt_injection_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    prompt_injection_score: float = Field(default=0.0, ge=0.0, le=1.0, allow_inf_nan=False)
     hidden_text_detected: bool = False
     redirect_hops: int = Field(default=0, ge=0, le=20)
     external_form_action_host: str = Field(default="", max_length=255)
 
 
 class HealthMetrics(CamelModel):
-    ram_mb: float = Field(default=0.0, ge=0.0)
-    rule_eval_latency_ms: float = Field(default=0.0, ge=0.0)
+    ram_mb: float = Field(default=0.0, ge=0.0, allow_inf_nan=False)
+    rule_eval_latency_ms: float = Field(default=0.0, ge=0.0, allow_inf_nan=False)
     queue_depth: int = Field(default=0, ge=0)
     fail_open_count: int = Field(default=0, ge=0)
-    uptime_sec: float = Field(default=0.0, ge=0.0)
+    uptime_sec: float = Field(default=0.0, ge=0.0, allow_inf_nan=False)
 
 
 class SecurityEvent(CamelModel):
@@ -58,14 +61,54 @@ class SecurityEvent(CamelModel):
     dom_signals: DomSignals = Field(default_factory=DomSignals)
     local_verdict: LocalVerdict = "ALLOW_UNCERTAIN"
 
+    @field_validator("event_id")
+    @classmethod
+    def _validate_event_id_non_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("eventId must not be whitespace-only")
+        return value
+
+    @field_validator("sanitized_host", mode="before")
+    @classmethod
+    def _strip_host_control_chars(cls, value):
+        if isinstance(value, str):
+            if "\x00" in value:
+                raise ValueError("sanitizedHost must not contain null bytes")
+            return _CTRL_CHARS_RE.sub("", value)
+        return value
+
+    @field_validator("sb_hash_prefixes")
+    @classmethod
+    def _validate_sb_hash_prefixes(cls, value: list[str]) -> list[str]:
+        for item in value:
+            if not isinstance(item, str) or not item.strip():
+                raise ValueError("sbHashPrefixes items must be non-empty strings")
+            if len(item) > 64:
+                raise ValueError("sbHashPrefixes items must be at most 64 characters")
+        return value
+
 
 class VerifyAndSyncRequest(CamelModel):
     agent_id: str = Field(..., min_length=1, max_length=128)
-    tenant_id: str = Field(default="org-default", min_length=1, max_length=128)
+    tenant_id: str | None = Field(default=None, min_length=1, max_length=128)
     agent_version: str = Field(default="0.1.0", max_length=32)
     rules_version: str = Field(default="0.0.0.0", max_length=64)
     health: HealthMetrics = Field(default_factory=HealthMetrics)
     events: list[SecurityEvent] = Field(default_factory=list, max_length=50)
+
+    @field_validator("agent_id")
+    @classmethod
+    def _validate_agent_id_non_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("agentId must not be whitespace-only")
+        return value
+
+    @field_validator("tenant_id")
+    @classmethod
+    def _validate_tenant_id_non_blank(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("tenantId must not be whitespace-only")
+        return value
 
 
 class EventVerdict(CamelModel):

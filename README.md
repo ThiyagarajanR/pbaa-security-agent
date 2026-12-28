@@ -5,7 +5,7 @@ A two-tier, privacy-first, agentic browser security system implementing a **Perc
 - **20% Local Reflex Agent (`local-agent/`):** Chrome **Manifest V3** extension providing `< 5 ms` deterministic URL/DOM/prompt-injection checks, `chrome.declarativeNetRequest` C++ blocking, a 300-entry rolling circular buffer in `chrome.storage.session`, a fail-open timeout guard, and atomic `ruleDeltaPatch` application with rollback.
 - **80% Cloud Reasoning Agent (`cloud-agent/`):** Python **FastAPI** service deployed on **Google Cloud Run** (`/health`, `/verify-and-sync`, and an interactive zero-install Judge Sandbox at `/`). Runs a bounded state graph (`Context → Reputation → Gemini Verify → Corroboration`, hard-capped at `max_hops = 2` and `8.0 s` per event) and synthesizes RE2-validated `ruleDeltaPatch` updates.
 
-> Architectural research & implementation rationale live in [Research.md](Research.md) and [planning.md](planning.md).
+> Architectural research & implementation rationale live in [Research.md](Research.md) and [planning.md](planning.md), grounded in Google DeepMind's **CaMeL** ([arXiv:2503.18813](https://arxiv.org/abs/2503.18813)) taint-egress capability policy and **Gemini Indirect Prompt-Injection Defense** ([arXiv:2505.14534](https://arxiv.org/abs/2505.14534)) per-request randomized spotlighting nonces.
 
 ## Repository Layout
 
