@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PBAA Shield Status</title>
+    <style>
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 12px 14px;
+        background: #0d111d;
+        color: #eef2ff;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: #93b4ff;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid #222b49;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      button {
+        flex: 1;
+        border: 1px solid #334272;
+        border-radius: 6px;
+        background: #1a2342;
+        color: #eef2ff;
+        padding: 6px 8px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #5b8cff;
+      }
+      #status-msg {
+        margin-top: 8px;
+        font-size: 11px;
+        color: #9fb0db;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>PBAA Local Reflex Agent</h1>
+    <div class="row"><span>Rules Version</span><strong id="rules-ver" class="mono">…</strong></div>
+    <div class="row"><span>Blocked Domains</span><strong id="blocked-domains" class="mono">0</strong></div>
+    <div class="row"><span>Blocked Hashes</span><strong id="blocked-hashes" class="mono">0</strong></div>
+    <div class="row"><span>Ring Buffer</span><strong id="ring-count" class="mono">0 / 300</strong></div>
+    <div class="row"><span>Fail-Open Count</span><strong id="fail-open" class="mono">0</strong></div>
+    <div class="actions">
+      <button type="button" id="sync-btn">Sync Now</button>
+      <button type="button" id="rollback-btn">Rollback Rule Version</button>
+    </div>
+    <div id="status-msg"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>

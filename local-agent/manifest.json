@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "PBAA Local Reflex Security Agent",
+  "version": "0.1.0",
+  "description": "Sub-5ms deterministic URL, DOM phishing, prompt-injection, and provenance guard with adaptive cloud-synced rule updates.",
+  "permissions": [
+    "declarativeNetRequest",
+    "webNavigation",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background/service_worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "pages/popup.html",
+    "default_title": "PBAA Security Agent"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "pbaa_baseline",
+        "enabled": true,
+        "path": "rules/baseline_rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": [
+        "content/provenance.js",
+        "content/dom_inspector.js",
+        "content/prompt_guard.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["pages/blocked.html", "pages/blocked.js"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

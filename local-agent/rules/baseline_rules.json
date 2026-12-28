@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "priority": 100,
+    "action": { "type": "allow" },
+    "condition": {
+      "requestDomains": ["google.com", "github.com", "localhost", "127.0.0.1"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 10,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/pages/blocked.html?reason=baseline_phishing_feed&verdict=BLOCK" }
+    },
+    "condition": {
+      "requestDomains": ["paypal-security-verify.test"],
+      "resourceTypes": ["main_frame"]
+    }
+  }
+]

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PBAA Security Agent — Judge Sandbox</title>
+    <link rel="stylesheet" href="/static/demo.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="shield" aria-hidden="true">PB</div>
+        <div>
+          <h1>PBAA Hybrid Browser Security Agent</h1>
+          <p class="subtitle">Zero-Install Judge Sandbox · Local Reflex (&lt; 5 ms) + Bounded Cloud Graph</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill">Rules: <strong id="rules-version">loading…</strong></span>
+        <span class="pill">Local Cache: <strong id="local-cache-count">0</strong> hashes</span>
+        <span class="pill">Cloud Calls: <strong id="cloud-call-count">0</strong></span>
+        <button type="button" id="reset-btn" class="btn btn-ghost">Reset Sandbox</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Panel 1: 2-Visit Phishing Immunity Demo -->
+      <section class="card" aria-labelledby="phish-title">
+        <div class="card-head">
+          <h2 id="phish-title">1. Two-Visit Phishing Immunity</h2>
+          <span class="badge">Perceive → Decide → Act → Adapt</span>
+        </div>
+        <p class="desc">
+          <strong>Visit 1</strong> escalates sanitized metadata asynchronously to the bounded Cloud graph and receives a
+          <code>ruleDeltaPatch</code>. <strong>Visit 2</strong> blocks locally in <code>&lt; 5 ms</code> with
+          <strong>zero cloud calls</strong>.
+        </p>
+
+        <div class="field-row">
+          <label for="phish-host">Target Host</label>
+          <input id="phish-host" type="text" value="secure-examplebank-login.test" />
+        </div>
+        <div class="field-row">
+          <label for="phish-brand">DOM Brand Claim</label>
+          <input id="phish-brand" type="text" value="ExampleBank" />
+        </div>
+        <div class="actions">
+          <button type="button" id="visit-btn" class="btn btn-primary">Simulate Visit</button>
+          <button type="button" id="benign-btn" class="btn btn-secondary">Test Benign Site (github.com)</button>
+          <button type="button" id="inject-brand-btn" class="btn btn-secondary">Test Prompt-Injected Brand</button>
+        </div>
+
+        <div id="visit-result" class="callout hidden" role="status" aria-live="polite"></div>
+
+        <ol id="visit-history" class="timeline"></ol>
+      </section>
+
+      <!-- Panel 2: AI Chat Prompt-Injection Simulator -->
+      <section class="card" aria-labelledby="pi-title">
+        <div class="card-head">
+          <h2 id="pi-title">2. AI Chat Prompt-Injection Guard</h2>
+          <span class="badge">Local Paste / Send Interceptor</span>
+        </div>
+        <p class="desc">
+          Simulates PBAA's content script guarding AI chat inputs locally without sending raw private message bodies to the cloud.
+        </p>
+
+        <div class="chips">
+          <button type="button" class="chip" data-preset="benign">Benign prompt</button>
+          <button type="button" class="chip" data-preset="warn">Medium risk (Warning banner)</button>
+          <button type="button" class="chip" data-preset="block">High risk (Hard Block)</button>
+        </div>
+
+        <label class="sr-only" for="chat-input">Simulated AI chat prompt</label>
+        <textarea id="chat-input" rows="4" placeholder="Paste or select a preset prompt to test local prompt_guard evaluation…"></textarea>
+        <div class="actions">
+          <button type="button" id="send-chat-btn" class="btn btn-primary">Send Prompt</button>
+          <span id="local-pi-latency" class="muted"></span>
+        </div>
+
+        <div id="chat-banner" class="callout hidden" role="alert"></div>
+      </section>
+
+      <!-- Panel 3: Canary Provenance Test -->
+      <section class="card" aria-labelledby="canary-title">
+        <div class="card-head">
+          <h2 id="canary-title">3. Canary Provenance Lineage (<code>PBAA_CANARY_9f2a</code>)</h2>
+          <span class="badge">Taint Tracking</span>
+        </div>
+        <p class="desc">
+          Demonstrates linking an untrusted webpage read event to a downstream copy/submit event via
+          <code>parentEventId</code> without storing raw user text.
+        </p>
+
+        <div class="canary-source" data-origin="external_untrusted">
+          <span class="tag">external_untrusted</span>
+          Untrusted article excerpt containing synthetic marker: <code>PBAA_CANARY_9f2a</code>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="canary-btn" class="btn btn-primary">Simulate Copy &amp; Send to Cloud</button>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>eventId</th>
+              <th>parentEventId</th>
+              <th>originType</th>
+              <th>hasCanary</th>
+              <th>verdict</th>
+            </tr>
+          </thead>
+          <tbody id="provenance-body">
+            <tr><td colspan="5" class="muted">Click the button above to generate a 2-row provenance chain.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Panel 4: Live Trace & Patch Inspector -->
+      <section class="card" aria-labelledby="trace-title">
+        <div class="card-head">
+          <h2 id="trace-title">4. Live Trace &amp; <code>ruleDeltaPatch</code> Inspector</h2>
+          <span class="badge">max_hops &le; 2 · deadline 8.0s</span>
+        </div>
+        <p class="desc">
+          Exact JSON response from the bounded Cloud Reasoning graph (<code>/demo/verify</code>) or local reflex evaluator.
+        </p>
+        <div class="metrics-strip">
+          <div><span class="muted">Verdict</span><strong id="m-verdict">—</strong></div>
+          <div><span class="muted">hopCount</span><strong id="m-hops">—</strong></div>
+          <div><span class="muted">latencyMs</span><strong id="m-latency">—</strong></div>
+          <div><span class="muted">source</span><strong id="m-source">—</strong></div>
+        </div>
+        <pre id="trace-json" class="code-box">{ "status": "waiting for event" }</pre>
+      </section>
+    </main>
+
+    <script src="/static/demo.js" defer></script>
+  </body>
+</html>
