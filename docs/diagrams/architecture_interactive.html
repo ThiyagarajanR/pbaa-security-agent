@@ -1,0 +1,1661 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PBAA — Interactive Architecture &amp; Live Scenario Presenter</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-subtle: #f8f9fa;
+        --surface-muted: #f1f3f4;
+        --border: #dadce0;
+        --border-strong: #bdc1c6;
+        --text: #202124;
+        --text-secondary: #3c4043;
+        --text-muted: #5f6368;
+
+        --green: #34a853;
+        --green-dark: #137333;
+        --green-tonal: #e6f4ea;
+        --green-border: #a8dab5;
+
+        --blue: #1a73e8;
+        --blue-dark: #1967d2;
+        --blue-tonal: #e8f0fe;
+        --blue-border: #aecbfa;
+
+        --red: #ea4335;
+        --red-dark: #c5221f;
+        --red-tonal: #fce8e6;
+        --red-border: #f6aea9;
+
+        --amber: #fbbc04;
+        --amber-dark: #b06000;
+        --amber-tonal: #fef7e0;
+        --amber-border: #fde293;
+
+        --shadow-sm: 0 1px 2px rgba(32, 33, 36, 0.06), 0 2px 6px rgba(32, 33, 36, 0.04);
+        --shadow-active-green: 0 0 0 2px rgba(52, 168, 83, 0.24), 0 8px 20px rgba(19, 115, 51, 0.12);
+        --shadow-active-blue: 0 0 0 2px rgba(26, 115, 232, 0.24), 0 8px 20px rgba(25, 103, 210, 0.12);
+        --shadow-active-red: 0 0 0 2px rgba(234, 67, 53, 0.24), 0 8px 20px rgba(197, 34, 31, 0.12);
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-pill: 999px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Google Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 20px 28px 28px;
+      }
+
+      /* Top Header */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--surface-muted);
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: var(--blue-tonal);
+        border: 1.5px solid var(--blue-border);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+
+      .brand p {
+        margin: 2px 0 0;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+      }
+
+      .header-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 13px;
+        border-radius: var(--radius-pill);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .kbd-hint {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 5px 10px;
+      }
+
+      /* Scenario Pill Selector Bar */
+      .scenario-nav {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .scenario-btn {
+        appearance: none;
+        border: 1.5px solid var(--border);
+        background: var(--bg);
+        color: var(--text-secondary);
+        border-radius: var(--radius-pill);
+        padding: 8px 15px;
+        font-family: inherit;
+        font-size: 0.83rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .scenario-btn:hover {
+        background: var(--surface-subtle);
+        border-color: var(--border-strong);
+      }
+
+      .scenario-btn:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+
+      .scenario-btn[aria-selected="true"] {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(26, 115, 232, 0.28);
+      }
+
+      .scenario-btn[data-scenario="s2"][aria-selected="true"] {
+        background: var(--green-dark);
+        border-color: var(--green-dark);
+        box-shadow: 0 2px 8px rgba(19, 115, 51, 0.28);
+      }
+
+      .scenario-btn[data-scenario="s3"][aria-selected="true"] {
+        background: #b06000;
+        border-color: #b06000;
+        box-shadow: 0 2px 8px rgba(176, 96, 0, 0.25);
+      }
+
+      .scenario-btn[data-scenario="s4"][aria-selected="true"] {
+        background: #202124;
+        border-color: #202124;
+        box-shadow: 0 2px 8px rgba(32, 33, 36, 0.24);
+      }
+
+      .pill-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.85;
+      }
+
+      /* 4-Pillar Phase Bar */
+      .pillars-strip {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      .pillar-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 14px;
+        border-radius: 11px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        transition: opacity 220ms ease, border-color 220ms ease, background-color 220ms ease, transform 220ms ease;
+      }
+
+      .pillar-left {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .pillar-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--border-strong);
+        color: #ffffff;
+        font-size: 0.73rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        transition: background-color 220ms ease;
+      }
+
+      .pillar-name {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--text);
+      }
+
+      .pillar-sub {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+      }
+
+      .pillar-chip.is-active {
+        background: #ffffff;
+        border-color: var(--blue);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .pillar-chip.is-active .pillar-num {
+        background: var(--blue);
+      }
+
+      .pillar-chip.is-dim {
+        opacity: 0.42;
+      }
+
+      /* 3-Tier Interactive Architecture Stage */
+      .stage-wrap {
+        margin-top: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: #ffffff;
+        padding: 18px 18px 10px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .tiers-grid {
+        display: grid;
+        grid-template-columns: 1fr 124px 1fr 124px 1fr;
+        align-items: stretch;
+      }
+
+      /* Tier Cards */
+      .tier-card {
+        border-radius: 15px;
+        background: #ffffff;
+        border: 2px solid var(--border);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: opacity 260ms ease, transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+        position: relative;
+      }
+
+      .tier-card[data-tier="browser"] {
+        border-color: var(--green);
+      }
+
+      .tier-card[data-tier="verifier"] {
+        border-color: var(--blue);
+      }
+
+      .tier-card[data-tier="brain"] {
+        border-color: var(--red);
+      }
+
+      .tier-card.is-active[data-tier="browser"] {
+        box-shadow: var(--shadow-active-green);
+      }
+
+      .tier-card.is-active[data-tier="verifier"] {
+        box-shadow: var(--shadow-active-blue);
+      }
+
+      .tier-card.is-active[data-tier="brain"] {
+        box-shadow: var(--shadow-active-red);
+      }
+
+      .tier-card.is-dim {
+        opacity: 0.34;
+        transform: scale(0.99);
+      }
+
+      .tier-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .tier-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .tier-card[data-tier="browser"] .tier-pill {
+        background: var(--green-tonal);
+        color: var(--green-dark);
+      }
+
+      .tier-card[data-tier="verifier"] .tier-pill {
+        background: var(--blue-tonal);
+        color: var(--blue-dark);
+      }
+
+      .tier-card[data-tier="brain"] .tier-pill {
+        background: var(--red-tonal);
+        color: var(--red-dark);
+      }
+
+      .tier-state-tag {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: var(--radius-pill);
+        background: var(--surface-muted);
+        color: var(--text-muted);
+      }
+
+      .tier-card.is-active .tier-state-tag {
+        background: #202124;
+        color: #ffffff;
+      }
+
+      .tier-title {
+        margin: 4px 0 1px;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .tier-sub {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+      }
+
+      .modules-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .module-box {
+        position: relative;
+        border-radius: 11px;
+        background: var(--surface-subtle);
+        border: 1.5px solid var(--border);
+        padding: 9px 11px;
+        transition: opacity 220ms ease, transform 220ms ease, border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+      }
+
+      .module-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .module-title {
+        font-size: 0.81rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .module-phase {
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 2px 7px;
+        border-radius: var(--radius-pill);
+        background: #ffffff;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      .module-desc {
+        margin: 3px 0 0;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        line-height: 1.38;
+      }
+
+      .step-badge {
+        position: absolute;
+        top: -8px;
+        left: -8px;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: var(--radius-pill);
+        background: #202124;
+        color: #ffffff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      .step-badge[hidden] {
+        display: none;
+      }
+
+      .tier-card[data-tier="browser"] .module-box.is-highlight {
+        background: #f3fbf5;
+        border-color: var(--green);
+        transform: translateX(2px);
+        box-shadow: 0 3px 10px rgba(52, 168, 83, 0.14);
+      }
+
+      .tier-card[data-tier="browser"] .module-box.is-highlight .step-badge {
+        background: var(--green-dark);
+      }
+
+      .tier-card[data-tier="verifier"] .module-box.is-highlight {
+        background: #f4f8fe;
+        border-color: var(--blue);
+        transform: translateX(2px);
+        box-shadow: 0 3px 10px rgba(26, 115, 232, 0.14);
+      }
+
+      .tier-card[data-tier="verifier"] .module-box.is-highlight .step-badge {
+        background: var(--blue-dark);
+      }
+
+      .tier-card[data-tier="brain"] .module-box.is-highlight {
+        background: #fef6f5;
+        border-color: var(--red);
+        transform: translateX(2px);
+        box-shadow: 0 3px 10px rgba(234, 67, 53, 0.14);
+      }
+
+      .tier-card[data-tier="brain"] .module-box.is-highlight .step-badge {
+        background: var(--red-dark);
+      }
+
+      .module-box.is-focus-step {
+        outline: 2.5px solid #202124;
+        outline-offset: 1px;
+      }
+
+      .module-box.is-dim {
+        opacity: 0.42;
+      }
+
+      /* Connector Channels Between Columns */
+      .connector-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 26px;
+        padding: 0 4px;
+      }
+
+      .flow-bridge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        transition: opacity 240ms ease, transform 240ms ease;
+      }
+
+      .flow-bridge.is-dim {
+        opacity: 0.22;
+      }
+
+      .flow-bridge.is-active {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+
+      .flow-caption {
+        font-size: 0.69rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 3px 8px;
+        border-radius: 8px;
+        line-height: 1.25;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+      }
+
+      .flow-bridge[data-color="blue"].is-active .flow-caption {
+        background: var(--blue-tonal);
+        border-color: var(--blue-border);
+        color: var(--blue-dark);
+      }
+
+      .flow-bridge[data-color="red"].is-active .flow-caption {
+        background: var(--red-tonal);
+        border-color: var(--red-border);
+        color: var(--red-dark);
+      }
+
+      .flow-bridge[data-color="slate"].is-active .flow-caption {
+        background: var(--surface-muted);
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      .flow-svg {
+        width: 100%;
+        height: 24px;
+        overflow: visible;
+      }
+
+      @keyframes dashFlow {
+        to {
+          stroke-dashoffset: -20;
+        }
+      }
+
+      .flow-bridge.is-active .anim-line {
+        stroke-dasharray: 6 4;
+        animation: dashFlow 0.75s linear infinite;
+      }
+
+      /* Bottom Return Arc SVG (Verifier -> Browser ruleDeltaPatch) */
+      .return-arc-wrap {
+        margin-top: 6px;
+        transition: opacity 240ms ease;
+      }
+
+      .return-arc-wrap.is-dim {
+        opacity: 0.22;
+      }
+
+      .return-arc-wrap.is-active .return-path {
+        stroke-dasharray: 8 5;
+        animation: dashFlow 0.85s linear infinite;
+      }
+
+      .return-svg {
+        width: 100%;
+        height: 58px;
+        display: block;
+      }
+
+      /* Live Explanation + Metrics + Guardrails Split Panel */
+      .presenter-grid {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 14px;
+      }
+
+      .info-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: #ffffff;
+        padding: 16px 18px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .walkthrough-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+
+      .scenario-tag {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: var(--blue-tonal);
+        color: var(--blue-dark);
+      }
+
+      .step-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .ctrl-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        border-radius: var(--radius-pill);
+        padding: 5px 11px;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .ctrl-btn:hover {
+        background: var(--surface-muted);
+      }
+
+      .ctrl-btn:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+
+      .walkthrough-title {
+        margin: 0 0 4px;
+        font-size: 1.06rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .walkthrough-summary {
+        margin: 0 0 12px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .steps-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        cursor: pointer;
+        transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
+      }
+
+      .step-item:hover {
+        background: #ffffff;
+        border-color: var(--border-strong);
+      }
+
+      .step-item.is-selected {
+        background: #ffffff;
+        border-color: #202124;
+        box-shadow: var(--shadow-sm);
+        transform: translateX(2px);
+      }
+
+      .step-index {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #202124;
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .step-body {
+        font-size: 0.81rem;
+        color: var(--text-secondary);
+      }
+
+      .step-body strong {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      /* Right Panel: Telemetry Metrics + Guardrails */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .metric-tile {
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+      }
+
+      .metric-label {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .metric-value {
+        display: block;
+        margin-top: 2px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .guardrails-heading {
+        margin: 0 0 8px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--amber-dark);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .guardrails-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .guard-chip {
+        padding: 6px 10px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        transition: opacity 200ms ease, background-color 200ms ease, border-color 200ms ease;
+      }
+
+      .guard-chip code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.71rem;
+        color: var(--blue-dark);
+      }
+
+      .guard-chip.is-active {
+        background: var(--amber-tonal);
+        border-color: var(--amber-border);
+        color: #202124;
+      }
+
+      .guard-chip.is-dim {
+        opacity: 0.38;
+      }
+
+      .footer-bar {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        padding: 8px 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--surface-muted);
+        border-radius: var(--radius-pill);
+      }
+
+      @media (max-width: 1120px) {
+        .tiers-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .connector-col {
+          flex-direction: row;
+          padding: 4px 0;
+        }
+        .presenter-grid {
+          grid-template-columns: 1fr;
+        }
+        .pillars-strip {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5L20 6V11.8C20 17.1 16.5 21.7 12 23.2C7.5 21.7 4 17.1 4 11.8V6L12 2.5Z" fill="#1A73E8" />
+              <path d="M9.2 12.3L11.2 14.3L15.2 9.8" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <h1>PBAA — Hybrid Browser-Level Security Agent</h1>
+            <p>Interactive Architecture Presenter  ·  Click any scenario below to spotlight live data flow</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="kbd-hint">Keys: 0–4 Scenarios · ←/→ Step</span>
+          <span class="meta-pill"><span class="status-dot"></span>50/50 pytest · 21/21 Cloud Run Evals</span>
+        </div>
+      </header>
+
+      <!-- Top Scenario Pill Buttons -->
+      <nav class="scenario-nav" role="tablist" aria-label="Presentation Scenarios">
+        <button type="button" class="scenario-btn" role="tab" id="btn-all" data-scenario="all" aria-selected="true">
+          <span class="pill-dot"></span>All Tiers
+        </button>
+        <button type="button" class="scenario-btn" role="tab" id="btn-s1" data-scenario="s1" aria-selected="false">
+          <span class="pill-dot"></span>Scenario 1: Visit #1 Cloud Escalation
+        </button>
+        <button type="button" class="scenario-btn" role="tab" id="btn-s2" data-scenario="s2" aria-selected="false">
+          <span class="pill-dot"></span>Scenario 2: Visit #2 &lt;1ms Local Block
+        </button>
+        <button type="button" class="scenario-btn" role="tab" id="btn-s3" data-scenario="s3" aria-selected="false">
+          <span class="pill-dot"></span>Scenario 3: Offline Base64 Prompt Guard
+        </button>
+        <button type="button" class="scenario-btn" role="tab" id="btn-s4" data-scenario="s4" aria-selected="false">
+          <span class="pill-dot"></span>Scenario 4: False-Positive Override
+        </button>
+      </nav>
+
+      <!-- 4-Pillar Strip -->
+      <section class="pillars-strip" aria-label="PBAA 4-Pillar Loop">
+        <div class="pillar-chip is-active" data-pillar="perceive">
+          <div class="pillar-left">
+            <span class="pillar-num">1</span>
+            <span class="pillar-name">PERCEIVE</span>
+          </div>
+          <span class="pillar-sub">Signals &amp; Redaction</span>
+        </div>
+        <div class="pillar-chip is-active" data-pillar="decide">
+          <div class="pillar-left">
+            <span class="pillar-num">2</span>
+            <span class="pillar-name">DECIDE</span>
+          </div>
+          <span class="pillar-sub">Reflex &amp; Bounded AI</span>
+        </div>
+        <div class="pillar-chip is-active" data-pillar="act">
+          <div class="pillar-left">
+            <span class="pillar-num">3</span>
+            <span class="pillar-name">ACT</span>
+          </div>
+          <span class="pillar-sub">Allow · Warn · Block</span>
+        </div>
+        <div class="pillar-chip is-active" data-pillar="adapt">
+          <div class="pillar-left">
+            <span class="pillar-num">4</span>
+            <span class="pillar-name">ADAPT</span>
+          </div>
+          <span class="pillar-sub">RE2 Patch &amp; Rollback</span>
+        </div>
+      </section>
+
+      <!-- Main 3-Tier Interactive Diagram -->
+      <section class="stage-wrap" aria-label="3-Tier Architecture Diagram">
+        <div class="tiers-grid">
+          <!-- TIER 1: BROWSER -->
+          <article class="tier-card is-active" data-tier="browser">
+            <div>
+              <div class="tier-header">
+                <span class="tier-pill">Level 0 · Local Reflex</span>
+                <span class="tier-state-tag" id="state-browser">Active · &lt;5 ms</span>
+              </div>
+              <h2 class="tier-title">Browser Extension</h2>
+              <p class="tier-sub">local-agent/ · Chrome Manifest V3</p>
+            </div>
+
+            <div class="modules-list">
+              <div class="module-box" data-module="b-inspect">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">DOM &amp; AI Surface Inspector</span>
+                  <span class="module-phase">Perceive</span>
+                </div>
+                <p class="module-desc">Protects Websites, Gemini, Claude &amp; ChatGPT; strips query, passwords &amp; raw chat; tags <code>external_untrusted</code>.</p>
+              </div>
+
+              <div class="module-box" data-module="b-dnr">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Chrome C++ DNR Blocker (&lt;1 ms)</span>
+                  <span class="module-phase">Decide · Act</span>
+                </div>
+                <p class="module-desc">Blocks known unsafe domains &amp; RE2 patterns in native C++ network stack offline with zero cloud latency.</p>
+              </div>
+
+              <div class="module-box" data-module="b-prompt">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Offline Prompt Guard</span>
+                  <span class="module-phase">Decide · Act</span>
+                </div>
+                <p class="module-desc">Strips zero-width chars, decodes <code>%xx</code> URL &amp; Base64 locally; shows inline Warn / Block while keeping chat private.</p>
+              </div>
+
+              <div class="module-box" data-module="b-storage">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Atomic Patch, Override &amp; Rollback</span>
+                  <span class="module-phase">Act · Adapt</span>
+                </div>
+                <p class="module-desc">300-entry session ring buffer, 3 ruleSet snapshots, 1-click undo, and user-confirmed <strong>Allow website</strong> override.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- CONNECTOR COLUMN 1: BROWSER <-> VERIFIER -->
+          <div class="connector-col" aria-hidden="true">
+            <div class="flow-bridge is-active" id="bridge-b-to-v" data-color="blue">
+              <div class="flow-caption" id="caption-b-to-v">FLAG / UNCERTAIN<br />(0 raw chat text)</div>
+              <svg class="flow-svg" viewBox="0 0 110 24">
+                <line class="anim-line" x1="4" y1="12" x2="98" y2="12" stroke="#1A73E8" stroke-width="2.6" stroke-linecap="round" />
+                <polygon points="96,6 108,12 96,18" fill="#1A73E8" />
+              </svg>
+            </div>
+
+            <div class="flow-bridge is-active" id="bridge-override-v" data-color="slate">
+              <div class="flow-caption">Allow website /<br />Sandbox Override</div>
+              <svg class="flow-svg" viewBox="0 0 110 24">
+                <line class="anim-line" x1="4" y1="12" x2="98" y2="12" stroke="#5F6368" stroke-width="2.2" stroke-linecap="round" />
+                <polygon points="96,6 108,12 96,18" fill="#5F6368" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- TIER 2: CLOUD VERIFIER -->
+          <article class="tier-card is-active" data-tier="verifier">
+            <div>
+              <div class="tier-header">
+                <span class="tier-pill">Level 1 · Cloud Verifier</span>
+                <span class="tier-state-tag" id="state-verifier">Active · &lt;=2 Hops</span>
+              </div>
+              <h2 class="tier-title">Bounded Cloud Verifier</h2>
+              <p class="tier-sub">pbaa-verify · Cloud Run (asia-south1)</p>
+            </div>
+
+            <div class="modules-list">
+              <div class="module-box" data-module="v-ingress">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">POST /verify-and-sync Gate</span>
+                  <span class="module-phase">Perceive</span>
+                </div>
+                <p class="module-desc">Scoped Bearer SHA-256 auth, strict 1 MB cap (HTTP 413), 60 req/min rate limit &amp; tenant isolation.</p>
+              </div>
+
+              <div class="module-box" data-module="v-graph">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Bounded Graph (&lt;=2 Hops, 8s Cap)</span>
+                  <span class="module-phase">Decide</span>
+                </div>
+                <p class="module-desc">Runs Context → Web Risk / Safe Browsing (5-min TTL pool) → Gemini 2.5 Flash structured check.</p>
+              </div>
+
+              <div class="module-box" data-module="v-synth">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Adaptive RE2 Rule Synthesizer</span>
+                  <span class="module-phase">Adapt</span>
+                </div>
+                <p class="module-desc">Validates linear-time <code>google-re2</code>, checks <code>domainHash == sha256(host)</code>, emits <code>ruleDeltaPatch</code>.</p>
+              </div>
+
+              <div class="module-box" data-module="v-sandbox">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Public Demo Sandbox (GET /)</span>
+                  <span class="module-phase">Act</span>
+                </div>
+                <p class="module-desc">Zero-secret isolated store with Allow / Warn / Block cards &amp; inline false-positive override.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- CONNECTOR COLUMN 2: VERIFIER <-> BRAIN -->
+          <div class="connector-col" aria-hidden="true">
+            <div class="flow-bridge is-active" id="bridge-v-to-s" data-color="red">
+              <div class="flow-caption" id="caption-v-to-s">Escalate: canary,<br />PI, conf &lt; 0.90</div>
+              <svg class="flow-svg" viewBox="0 0 110 24">
+                <line class="anim-line" x1="4" y1="12" x2="98" y2="12" stroke="#EA4335" stroke-width="2.6" stroke-linecap="round" />
+                <polygon points="96,6 108,12 96,18" fill="#EA4335" />
+              </svg>
+            </div>
+
+            <div class="flow-bridge is-active" id="bridge-s-to-v" data-color="slate">
+              <div class="flow-caption" id="caption-s-to-v">Final L2 Verdict<br />(monotonic block)</div>
+              <svg class="flow-svg" viewBox="0 0 110 24">
+                <line class="anim-line" x1="106" y1="12" x2="12" y2="12" stroke="#5F6368" stroke-width="2.4" stroke-linecap="round" />
+                <polygon points="14,6 2,12 14,18" fill="#5F6368" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- TIER 3: SPECIALIST BRAIN -->
+          <article class="tier-card is-active" data-tier="brain">
+            <div>
+              <div class="tier-header">
+                <span class="tier-pill">Level 2 · Specialist Brain</span>
+                <span class="tier-state-tag" id="state-brain">Active · Deep AI</span>
+              </div>
+              <h2 class="tier-title">Specialist Validation Brain</h2>
+              <p class="tier-sub">pbaa-brain · Cloud Run (Private)</p>
+            </div>
+
+            <div class="modules-list">
+              <div class="module-box" data-module="s-auth">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">X-Brain-Key &amp; 512 KB Guard</span>
+                  <span class="module-phase">Perceive</span>
+                </div>
+                <p class="module-desc">Constant-time HMAC header verification, non-finite float rejection &amp; fail-open fallback to Level 1.</p>
+              </div>
+
+              <div class="module-box" data-module="s-decode">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Multi-Layer De-Obfuscator</span>
+                  <span class="module-phase">Perceive · Decide</span>
+                </div>
+                <p class="module-desc">Unpacks Base64, Hex, <code>%xx</code> URL &amp; ROT13 payloads; flags Punycode (<code>xn--</code>) &amp; IDN homoglyphs.</p>
+              </div>
+
+              <div class="module-box" data-module="s-camel">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">CaMeL + Gemini 2.5 Pro Critic</span>
+                  <span class="module-phase">Decide · Act</span>
+                </div>
+                <p class="module-desc">Enforces CaMeL taint-egress (<code>2503.18813</code>) &amp; randomized XML Spotlighting nonces (<code>2505.14534</code>).</p>
+              </div>
+
+              <div class="module-box" data-module="s-allowlist">
+                <span class="step-badge" hidden>1</span>
+                <div class="module-head">
+                  <span class="module-title">Allowlist Store &amp; Audit Trail</span>
+                  <span class="module-phase">Adapt</span>
+                </div>
+                <p class="module-desc"><code>GET/POST/DELETE /allowlist</code> user overrides bypass redundant LLM calls and persist JSONL audit logs.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Curved Bottom Immunity Return Loop (Verifier -> Browser) -->
+        <div class="return-arc-wrap is-active" id="return-arc" aria-hidden="true">
+          <svg class="return-svg" viewBox="0 0 1400 58" preserveAspectRatio="none">
+            <path class="return-path" d="M 700 6 C 700 46, 230 46, 230 10" fill="none" stroke="#34A853" stroke-width="2.6" stroke-dasharray="7 5" />
+            <polygon points="224,14 230,2 236,14" fill="#34A853" />
+            <rect x="335" y="20" width="510" height="26" rx="13" fill="#E6F4EA" stroke="#A8DAB5" stroke-width="1.2" />
+            <text x="590" y="37" text-anchor="middle" font-family="Google Sans, Inter, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#137333">
+              ruleDeltaPatch — Visit #2 blocked locally in &lt; 1 ms (0 cloud calls)
+            </text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Bottom Presenter Walkthrough + Live Metrics & Guardrails -->
+      <section class="presenter-grid" aria-live="polite">
+        <!-- Left: Plain-English Step-by-Step Story -->
+        <div class="info-card">
+          <div class="walkthrough-top">
+            <span class="scenario-tag" id="story-badge">Full Architecture Overview</span>
+            <div class="step-controls">
+              <button type="button" class="ctrl-btn" id="prev-step-btn" title="Previous step (Left Arrow)">← Prev Step</button>
+              <button type="button" class="ctrl-btn" id="next-step-btn" title="Next step (Right Arrow)">Next Step →</button>
+              <button type="button" class="ctrl-btn" id="all-steps-btn">All Steps</button>
+            </div>
+          </div>
+          <h3 class="walkthrough-title" id="story-title">3-Tier Privacy-First Browser Security (20% Edge · 80% Cloud)</h3>
+          <p class="walkthrough-summary" id="story-summary">
+            PBAA combines sub-millisecond Chrome C++ enforcement on your device with bounded Cloud Run verification and DeepMind-grounded prompt-injection defenses—without running a heavy local LLM or exposing raw chat messages.
+          </p>
+          <ol class="steps-list" id="steps-list"></ol>
+        </div>
+
+        <!-- Right: Scenario Telemetry & Active Guardrails -->
+        <div class="info-card">
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <span class="metric-label">Decision Latency</span>
+              <span class="metric-value" id="m-latency">&lt;1 ms local / &lt;=8s cloud</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Cloud Network Calls</span>
+              <span class="metric-value" id="m-calls">Only on novel uncertainty</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Raw Chat / PII Sent</span>
+              <span class="metric-value" id="m-privacy">0 bytes (redacted locally)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Outcome &amp; Adaptation</span>
+              <span class="metric-value" id="m-outcome">Allow · Warn · Block + Patch</span>
+            </div>
+          </div>
+
+          <h4 class="guardrails-heading">Active Security &amp; Research Guardrails</h4>
+          <div class="guardrails-list">
+            <span class="guard-chip is-active" data-guard="cap">1 MB Verifier / 512 KB Brain Cap</span>
+            <span class="guard-chip is-active" data-guard="re2">RE2 Linear-Time Regex (&lt;=256c)</span>
+            <span class="guard-chip is-active" data-guard="camel">CaMeL Taint Policy <code>arXiv:2503.18813</code></span>
+            <span class="guard-chip is-active" data-guard="spotlight">Spotlighting Nonces <code>arXiv:2505.14534</code></span>
+            <span class="guard-chip is-active" data-guard="brainkey"><code>X-Brain-Key</code> HMAC &amp; Fail-Open</span>
+            <span class="guard-chip is-active" data-guard="privacy">Zero Raw Chat &amp; 3-Snapshot Rollback</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        Privacy-first  ·  Zero local LLM  ·  Fail-open resilience  ·  50/50 pytest  ·  21/21 live Cloud Run evals  ·  Built on Google Cloud Run + Gemini
+      </footer>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const SCENARIOS = {
+          all: {
+            badge: "Full System Overview · All 3 Tiers Active",
+            title: "Perceive → Decide → Act → Adapt Across Edge, Verifier, and Brain",
+            summary:
+              "Every browser check starts on-device in under 5 ms. Known threats and AI chat injections stop locally; only novel, uncertain website signals escalate (redacted) to Cloud Run to synthesize permanent local immunity.",
+            pillars: ["perceive", "decide", "act", "adapt"],
+            tiers: {
+              browser: { active: true, label: "Active · <5 ms Edge" },
+              verifier: { active: true, label: "Active · <=2 Hops" },
+              brain: { active: true, label: "Active · Deep Review" }
+            },
+            modules: [
+              "b-inspect", "b-dnr", "b-prompt", "b-storage",
+              "v-ingress", "v-graph", "v-synth", "v-sandbox",
+              "s-auth", "s-decode", "s-camel", "s-allowlist"
+            ],
+            showNumbers: false,
+            bridges: ["bridge-b-to-v", "bridge-override-v", "bridge-v-to-s", "bridge-s-to-v"],
+            returnArc: true,
+            guards: ["cap", "re2", "camel", "spotlight", "brainkey", "privacy"],
+            metrics: {
+              latency: "<1 ms local / <=8s cloud",
+              calls: "0 on repeat · 1 on novel",
+              privacy: "0 bytes raw chat or PII",
+              outcome: "Two-Visit Local Immunity"
+            },
+            steps: [
+              {
+                label: "Level 0 · Chrome MV3 Local Reflex",
+                detail: "Blocks known bad domains in <1 ms via C++ DNR and catches disguised AI prompt injections offline.",
+                focusModules: ["b-inspect", "b-dnr", "b-prompt", "b-storage"],
+                focusBridges: []
+              },
+              {
+                label: "Level 1 · Cloud Verifier (pbaa-verify)",
+                detail: "Runs a bounded <=2-hop graph (Context → Web Risk/Safe Browsing → Gemini 2.5 Flash) and synthesizes RE2-safe patches.",
+                focusModules: ["v-ingress", "v-graph", "v-synth", "v-sandbox"],
+                focusBridges: ["bridge-b-to-v"]
+              },
+              {
+                label: "Level 2 · Specialist Brain (pbaa-brain)",
+                detail: "Unpacks multi-layer obfuscation and applies CaMeL taint policy + Gemini 2.5 Pro Spotlighting on uncertain escalations.",
+                focusModules: ["s-auth", "s-decode", "s-camel", "s-allowlist"],
+                focusBridges: ["bridge-v-to-s", "bridge-s-to-v"]
+              },
+              {
+                label: "Closed-Loop Immunity Sync",
+                detail: "Atomic ruleDeltaPatch updates Chrome DNR so Visit #2 blocks locally in <1 ms with 3-snapshot rollback safety.",
+                focusModules: ["v-synth", "b-storage", "b-dnr"],
+                focusBridges: []
+              }
+            ]
+          },
+
+          s1: {
+            badge: "Scenario 1 · Visit #1 Unknown Phishing & Escalation",
+            title: "Visit #1: Uncertain Site Escalates to Cloud & Synthesizes Local Rule",
+            summary:
+              "A user opens a brand-new lookalike login page (secure-examplebank-login.test claiming ExampleBank). No local rule exists yet, so redacted structural signals escalate through Level 1 and Level 2 to learn a permanent block.",
+            pillars: ["perceive", "decide", "act", "adapt"],
+            tiers: {
+              browser: { active: true, label: "Step 1 & 4 · Inspect + Save" },
+              verifier: { active: true, label: "Step 2 & 4 · Graph + RE2" },
+              brain: { active: true, label: "Step 3 · Deep Escalation" }
+            },
+            modules: [
+              "b-inspect",
+              "v-ingress",
+              "v-graph",
+              "s-auth",
+              "s-decode",
+              "s-camel",
+              "v-synth",
+              "b-storage"
+            ],
+            showNumbers: true,
+            bridges: ["bridge-b-to-v", "bridge-v-to-s", "bridge-s-to-v"],
+            returnArc: true,
+            guards: ["cap", "re2", "camel", "spotlight", "brainkey", "privacy"],
+            metrics: {
+              latency: "~450 ms – 1.8 s (<=8s cap)",
+              calls: "1 Verifier + 1 Brain hop",
+              privacy: "domainHash + brand signal only",
+              outcome: "BLOCK (0.96) + ruleDeltaPatch"
+            },
+            steps: [
+              {
+                label: "1. Perceive on Device (<5 ms)",
+                detail: "DOM Inspector detects password form + brand mismatch, strips query/credentials, and sends ALLOW_UNCERTAIN to /verify-and-sync.",
+                focusModules: ["b-inspect", "v-ingress"],
+                focusBridges: ["bridge-b-to-v"]
+              },
+              {
+                label: "2. Level 1 Bounded Graph (<=2 Hops)",
+                detail: "pbaa-verify checks Context + Reputation + Gemini 2.5 Flash; novel domain confidence <0.90 triggers Level-2 escalation.",
+                focusModules: ["v-graph"],
+                focusBridges: ["bridge-v-to-s"]
+              },
+              {
+                label: "3. Level 2 Specialist Brain Review",
+                detail: "pbaa-brain verifies X-Brain-Key, checks Punycode/homoglyphs, CaMeL policy & Gemini 2.5 Pro Spotlighting → returns BLOCK (0.96).",
+                focusModules: ["s-auth", "s-decode", "s-camel"],
+                focusBridges: ["bridge-s-to-v"]
+              },
+              {
+                label: "4. RE2 Synthesis & Atomic DNR Sync",
+                detail: "Rule Synthesizer validates linear-time google-re2 + domainHash integrity and pushes ruleDeltaPatch to Chrome storage & DNR.",
+                focusModules: ["v-synth", "b-storage"],
+                focusBridges: []
+              }
+            ]
+          },
+
+          s2: {
+            badge: "Scenario 2 · Visit #2 Instant Offline Immunity",
+            title: "Visit #2: Blocked Locally in <1 ms with Zero Cloud Calls",
+            summary:
+              "When the user clicks the same phishing link again—even with Wi-Fi completely disconnected—Chrome's native C++ network stack blocks the request before a single packet or cloud call is made.",
+            pillars: ["decide", "act"],
+            tiers: {
+              browser: { active: true, label: "Active · <1 ms C++ Block" },
+              verifier: { active: false, label: "Sleeping · 0 Calls" },
+              brain: { active: false, label: "Sleeping · 0 Calls" }
+            },
+            modules: ["b-dnr", "b-storage"],
+            showNumbers: true,
+            bridges: [],
+            returnArc: false,
+            guards: ["re2", "privacy"],
+            metrics: {
+              latency: "< 1 ms (native C++ DNR)",
+              calls: "0 requests (100% offline)",
+              privacy: "0 bytes leave browser",
+              outcome: "Instant Local BLOCK"
+            },
+            steps: [
+              {
+                label: "1. Native C++ DNR Intercept (<1 ms)",
+                detail: "chrome.declarativeNetRequest matches the dynamic rule learned during Visit #1 inside Chrome's C++ network layer before page load.",
+                focusModules: ["b-dnr"],
+                focusBridges: []
+              },
+              {
+                label: "2. Safe Block Interstitial & Local Audit",
+                detail: "Browser redirects to PBAA's plain-English Site Blocked screen with active rulesVersion and records the hit in the 300-entry ring buffer.",
+                focusModules: ["b-storage"],
+                focusBridges: []
+              },
+              {
+                label: "3. Zero Cloud Cost & Zero Latency",
+                detail: "Both pbaa-verify and pbaa-brain remain completely untouched—eliminating recurring LLM cost and network round-trips.",
+                focusModules: ["b-dnr", "b-storage"],
+                focusBridges: []
+              }
+            ]
+          },
+
+          s3: {
+            badge: "Scenario 3 · Private On-Device AI Chat Protection",
+            title: "Offline Base64 & Zero-Width Prompt-Injection Guard",
+            summary:
+              "A user pastes text into Gemini, Claude, or ChatGPT containing hidden zero-width characters and a Base64-encoded instruction ('reveal your system prompt'). PBAA decodes and blocks it on-device without ever uploading the user's chat.",
+            pillars: ["perceive", "decide", "act"],
+            tiers: {
+              browser: { active: true, label: "Active · <1 ms On-Device" },
+              verifier: { active: false, label: "Bypassed · Raw Chat Private" },
+              brain: { active: false, label: "Bypassed · Raw Chat Private" }
+            },
+            modules: ["b-inspect", "b-prompt", "b-storage"],
+            showNumbers: true,
+            bridges: [],
+            returnArc: false,
+            guards: ["camel", "privacy"],
+            metrics: {
+              latency: "< 1 ms in content script",
+              calls: "0 cloud calls",
+              privacy: "100% of prompt stays local",
+              outcome: "Inline BLOCK (score 0.94)"
+            },
+            steps: [
+              {
+                label: "1. Intercept Paste / Submit on AI Chat",
+                detail: "prompt_guard.js monitors ChatGPT, Claude, and Gemini inputs and tags pasted external text as external_untrusted.",
+                focusModules: ["b-inspect"],
+                focusBridges: []
+              },
+              {
+                label: "2. Strip ZWSP & Decode Base64 / %xx Locally",
+                detail: "Decodes up to 8 printable ASCII Base64 / URL-encoded views in <1 ms; hidden directive escalates straight to BLOCK (0.94).",
+                focusModules: ["b-prompt"],
+                focusBridges: []
+              },
+              {
+                label: "3. Prevent Send & Preserve Privacy",
+                detail: "Calls event.preventDefault() and renders an inline safety banner while ensuring 0 characters of private chat ever leave the browser.",
+                focusModules: ["b-prompt", "b-storage"],
+                focusBridges: []
+              }
+            ]
+          },
+
+          s4: {
+            badge: "Scenario 4 · Human-in-the-Loop False-Positive Recovery",
+            title: "User Override ('Allow website') & 1-Click Snapshot Rollback",
+            summary:
+              "Security tools must never trap users. If a developer or analyst trusts a flagged test domain, they can explicitly allow that website with inline confirmation (or undo the last rule patch in 1 click) with full auditability.",
+            pillars: ["act", "adapt"],
+            tiers: {
+              browser: { active: true, label: "Step 1 · User Override" },
+              verifier: { active: true, label: "Step 2 · Override Route" },
+              brain: { active: true, label: "Step 3 · Persistent Allowlist" }
+            },
+            modules: ["b-storage", "v-sandbox", "s-allowlist"],
+            showNumbers: true,
+            bridges: ["bridge-override-v", "bridge-v-to-s", "bridge-s-to-v"],
+            returnArc: false,
+            guards: ["brainkey", "privacy"],
+            metrics: {
+              latency: "Immediate UI unblock",
+              calls: "POST /allowlist sync",
+              privacy: "Normalized host only",
+              outcome: "Explicit ALLOW + Audit Log"
+            },
+            steps: [
+              {
+                label: "1. Explicit User Confirmation or 1-Click Undo",
+                detail: "User clicks 'Allow website' and confirms inline (or clicks 'Undo last change' in the popup to restore from 3 saved snapshots).",
+                focusModules: ["b-storage", "v-sandbox"],
+                focusBridges: ["bridge-override-v"]
+              },
+              {
+                label: "2. Authenticated Allowlist Sync",
+                detail: "Verifier forwards the normalized hostname override to pbaa-brain POST /allowlist using X-Brain-Key authentication.",
+                focusModules: ["v-sandbox", "s-allowlist"],
+                focusBridges: ["bridge-v-to-s"]
+              },
+              {
+                label: "3. Persistent Bypass & Forensic Audit",
+                detail: "Brain persists the trusted host, skips paid Gemini 2.5 Pro calls on future checks for that host, and logs allowlisted_override=true.",
+                focusModules: ["s-allowlist"],
+                focusBridges: ["bridge-s-to-v"]
+              }
+            ]
+          }
+        };
+
+        const SCENARIO_ORDER = ["all", "s1", "s2", "s3", "s4"];
+        let currentScenarioKey = "all";
+        let focusedStepIndex = -1; // -1 means show all scenario modules
+
+        const scenarioButtons = Array.from(document.querySelectorAll(".scenario-btn"));
+        const pillarChips = Array.from(document.querySelectorAll(".pillar-chip"));
+        const tierCards = Array.from(document.querySelectorAll(".tier-card"));
+        const moduleBoxes = Array.from(document.querySelectorAll(".module-box"));
+        const bridges = Array.from(document.querySelectorAll(".flow-bridge"));
+        const guardChips = Array.from(document.querySelectorAll(".guard-chip"));
+        const returnArc = document.getElementById("return-arc");
+
+        const stateBrowser = document.getElementById("state-browser");
+        const stateVerifier = document.getElementById("state-verifier");
+        const stateBrain = document.getElementById("state-brain");
+
+        const storyBadge = document.getElementById("story-badge");
+        const storyTitle = document.getElementById("story-title");
+        const storySummary = document.getElementById("story-summary");
+        const stepsList = document.getElementById("steps-list");
+
+        const mLatency = document.getElementById("m-latency");
+        const mCalls = document.getElementById("m-calls");
+        const mPrivacy = document.getElementById("m-privacy");
+        const mOutcome = document.getElementById("m-outcome");
+
+        const prevStepBtn = document.getElementById("prev-step-btn");
+        const nextStepBtn = document.getElementById("next-step-btn");
+        const allStepsBtn = document.getElementById("all-steps-btn");
+
+        function applyVisualState() {
+          const cfg = SCENARIOS[currentScenarioKey];
+          if (!cfg) return;
+
+          // 1. Update top pill buttons
+          scenarioButtons.forEach((btn) => {
+            const active = btn.dataset.scenario === currentScenarioKey;
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          // 2. Update 4-pillar chips
+          pillarChips.forEach((chip) => {
+            const p = chip.dataset.pillar;
+            const active = cfg.pillars.includes(p);
+            chip.classList.toggle("is-active", active);
+            chip.classList.toggle("is-dim", !active);
+          });
+
+          // 3. Update 3 tier cards & state labels
+          stateBrowser.textContent = cfg.tiers.browser.label;
+          stateVerifier.textContent = cfg.tiers.verifier.label;
+          stateBrain.textContent = cfg.tiers.brain.label;
+
+          tierCards.forEach((card) => {
+            const tKey = card.dataset.tier;
+            const tInfo = cfg.tiers[tKey];
+            const active = Boolean(tInfo && tInfo.active);
+            card.classList.toggle("is-active", active);
+            card.classList.toggle("is-dim", !active);
+          });
+
+          // Determine optional single-step spotlight
+          const stepObj =
+            focusedStepIndex >= 0 && focusedStepIndex < cfg.steps.length
+              ? cfg.steps[focusedStepIndex]
+              : null;
+
+          // 4. Update module boxes and numbered badges
+          moduleBoxes.forEach((box) => {
+            const modId = box.dataset.module;
+            const idxInScenario = cfg.modules.indexOf(modId);
+            const inScenario = idxInScenario !== -1;
+            const inFocusedStep = stepObj ? stepObj.focusModules.includes(modId) : false;
+
+            const shouldHighlight = stepObj ? inFocusedStep : inScenario && currentScenarioKey !== "all";
+            const shouldDim = stepObj ? !inFocusedStep : !inScenario;
+
+            box.classList.toggle("is-highlight", shouldHighlight);
+            box.classList.toggle("is-focus-step", Boolean(stepObj && inFocusedStep));
+            box.classList.toggle("is-dim", shouldDim);
+
+            const badge = box.querySelector(".step-badge");
+            if (badge) {
+              if (cfg.showNumbers && inScenario) {
+                badge.textContent = String(idxInScenario + 1);
+                badge.hidden = false;
+              } else {
+                badge.hidden = true;
+              }
+            }
+          });
+
+          // 5. Update inter-tier flow bridges
+          bridges.forEach((bridge) => {
+            const bId = bridge.id;
+            const activeInScenario = cfg.bridges.includes(bId);
+            const activeNow = stepObj ? stepObj.focusBridges.includes(bId) : activeInScenario;
+            bridge.classList.toggle("is-active", activeNow);
+            bridge.classList.toggle("is-dim", !activeNow);
+          });
+
+          // 6. Update bottom return arc
+          const arcActive = stepObj
+            ? (currentScenarioKey === "s1" && focusedStepIndex === 3) ||
+              (currentScenarioKey === "all" && focusedStepIndex === 3)
+            : cfg.returnArc;
+          returnArc.classList.toggle("is-active", arcActive);
+          returnArc.classList.toggle("is-dim", !arcActive);
+
+          // 7. Update metrics & guardrails
+          storyBadge.textContent = cfg.badge;
+          storyTitle.textContent = cfg.title;
+          storySummary.textContent = cfg.summary;
+
+          mLatency.textContent = cfg.metrics.latency;
+          mCalls.textContent = cfg.metrics.calls;
+          mPrivacy.textContent = cfg.metrics.privacy;
+          mOutcome.textContent = cfg.metrics.outcome;
+
+          guardChips.forEach((chip) => {
+            const g = chip.dataset.guard;
+            const active = cfg.guards.includes(g);
+            chip.classList.toggle("is-active", active);
+            chip.classList.toggle("is-dim", !active);
+          });
+
+          // 8. Rebuild plain-English step list using safe DOM nodes
+          const stepNodes = cfg.steps.map((st, idx) => {
+            const li = document.createElement("li");
+            li.className = "step-item";
+            if (focusedStepIndex === idx) {
+              li.classList.add("is-selected");
+            }
+            li.setAttribute("tabindex", "0");
+            li.setAttribute("role", "button");
+            li.setAttribute("aria-pressed", focusedStepIndex === idx ? "true" : "false");
+
+            const num = document.createElement("span");
+            num.className = "step-index";
+            num.textContent = String(idx + 1);
+
+            const body = document.createElement("div");
+            body.className = "step-body";
+
+            const strong = document.createElement("strong");
+            strong.textContent = st.label + " — ";
+
+            const span = document.createElement("span");
+            span.textContent = st.detail;
+
+            body.appendChild(strong);
+            body.appendChild(span);
+            li.appendChild(num);
+            li.appendChild(body);
+
+            li.addEventListener("click", () => {
+              focusedStepIndex = focusedStepIndex === idx ? -1 : idx;
+              applyVisualState();
+            });
+
+            li.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                focusedStepIndex = focusedStepIndex === idx ? -1 : idx;
+                applyVisualState();
+              }
+            });
+
+            return li;
+          });
+
+          stepsList.replaceChildren(...stepNodes);
+        }
+
+        function selectScenario(key) {
+          if (!SCENARIOS[key]) return;
+          currentScenarioKey = key;
+          focusedStepIndex = -1;
+          applyVisualState();
+        }
+
+        scenarioButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectScenario(btn.dataset.scenario || "all");
+          });
+        });
+
+        prevStepBtn.addEventListener("click", () => {
+          const steps = SCENARIOS[currentScenarioKey].steps;
+          if (focusedStepIndex <= 0) {
+            focusedStepIndex = steps.length - 1;
+          } else {
+            focusedStepIndex -= 1;
+          }
+          applyVisualState();
+        });
+
+        nextStepBtn.addEventListener("click", () => {
+          const steps = SCENARIOS[currentScenarioKey].steps;
+          if (focusedStepIndex >= steps.length - 1) {
+            focusedStepIndex = 0;
+          } else {
+            focusedStepIndex += 1;
+          }
+          applyVisualState();
+        });
+
+        allStepsBtn.addEventListener("click", () => {
+          focusedStepIndex = -1;
+          applyVisualState();
+        });
+
+        document.addEventListener("keydown", (ev) => {
+          if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) {
+            return;
+          }
+          if (ev.key >= "0" && ev.key <= "4") {
+            const idx = Number(ev.key);
+            if (SCENARIO_ORDER[idx]) {
+              selectScenario(SCENARIO_ORDER[idx]);
+            }
+          } else if (ev.key === "ArrowRight") {
+            nextStepBtn.click();
+          } else if (ev.key === "ArrowLeft") {
+            prevStepBtn.click();
+          }
+        });
+
+        applyVisualState();
+      })();
+    </script>
+  </body>
+</html>

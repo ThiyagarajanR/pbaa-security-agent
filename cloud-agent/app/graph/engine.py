@@ -9,10 +9,13 @@ from ..config import Settings
 from ..logging_utils import log_event
 from ..schemas import EventVerdict, SecurityEvent
 from ..storage.base import TelemetryStore
+from .brain_client import BrainClient
 from .context_node import ContextNode
 from .corroboration_node import CorroborationNode
 from .gemini_node import GeminiVerifyNode
 from .reputation_node import ReputationNode, ReputationResult
+
+_ACTION_SEVERITY = {"ALLOW": 0, "FLAG": 1, "BLOCK": 2}
 
 
 class GraphEngine:
@@ -27,6 +30,7 @@ class GraphEngine:
         reputation_node: ReputationNode | None = None,
         gemini_node: GeminiVerifyNode | None = None,
         corroboration_node: CorroborationNode | None = None,
+        brain_client: BrainClient | None = None,
     ) -> None:
         self.max_hops = min(settings.graph_max_hops, 2)
         self.deadline_sec = settings.graph_event_deadline_sec
@@ -35,6 +39,7 @@ class GraphEngine:
         self.reputation_node = reputation_node or ReputationNode(settings)
         self.gemini_node = gemini_node or GeminiVerifyNode(settings)
         self.corroboration_node = corroboration_node or CorroborationNode(store)
+        self.brain_client = brain_client
 
     async def evaluate_event(
         self,
@@ -263,6 +268,98 @@ class GraphEngine:
                 hop_count=verdict.hop_count,
                 latency_ms=verdict.latency_ms,
             )
+
+        # Optional Level-2 Brain validation (fail-open; escalates or honors explicit allowlistedOverride)
+        needs_second_level = (
+            verdict.action in {"FLAG", "BLOCK"}
+            or event.has_canary
+            or context.injection_in_signals
+            or context.tainted_cross_origin_egress
+            or verdict.confidence < 0.90
+            or context.score >= 0.15
+        )
+        if self.brain_client is not None and self.brain_client.enabled and needs_second_level:
+            t_brain = time.perf_counter()
+            brain_res = await self.brain_client.validate(
+                event, context, verdict, tenant_id=tenant_id
+            )
+            brain_ms = round((time.perf_counter() - t_brain) * 1000, 1)
+            if isinstance(brain_res, dict):
+                l2_action = brain_res.get("action")
+                triggered = bool(brain_res.get("secondLevelTriggered"))
+                escalated = bool(brain_res.get("escalated"))
+                allowlisted_override = bool(brain_res.get("allowlistedOverride"))
+                if l2_action in _ACTION_SEVERITY and (triggered or escalated):
+                    prev_action = verdict.action
+                    l1_rank = _ACTION_SEVERITY[prev_action]
+                    l2_rank = _ACTION_SEVERITY[l2_action]
+
+                    raw_l2_conf = brain_res.get("confidence")
+                    l2_conf = verdict.confidence
+                    if isinstance(raw_l2_conf, (int, float)) and not isinstance(raw_l2_conf, bool):
+                        l2_conf = max(0.0, min(1.0, float(raw_l2_conf)))
+
+                    new_reason = verdict.reason
+                    raw_l2_reason = brain_res.get("reason")
+                    l2_reason = raw_l2_reason[:500] if isinstance(raw_l2_reason, str) and raw_l2_reason.strip() else ""
+
+                    if allowlisted_override:
+                        final_action = l2_action
+                        final_confidence = l2_conf
+                        if l2_reason:
+                            new_reason = l2_reason
+                    elif l2_rank > l1_rank:
+                        final_action = l2_action
+                        final_confidence = l2_conf
+                        if l2_reason:
+                            new_reason = l2_reason
+                    elif l2_rank == l1_rank:
+                        final_action = prev_action
+                        final_confidence = max(verdict.confidence, l2_conf)
+                    else:
+                        final_action = prev_action
+                        final_confidence = verdict.confidence
+
+                    new_trace = list(verdict.trace)
+                    new_trace.append(
+                        {
+                            "node": "brain_validate",
+                            "hop": verdict.hop_count,
+                            "level1Action": prev_action,
+                            "action": l2_action,
+                            "finalAction": final_action,
+                            "confidence": round(final_confidence, 2),
+                            "secondLevelTriggered": triggered,
+                            "escalated": escalated,
+                            "allowlistedOverride": allowlisted_override,
+                            "ms": brain_ms,
+                        }
+                    )
+                    verdict = verdict.model_copy(
+                        update={
+                            "action": final_action,
+                            "confidence": round(final_confidence, 2),
+                            "reason": new_reason,
+                            "latency_ms": int((time.perf_counter() - started) * 1000),
+                            "trace": new_trace,
+                        }
+                    )
+                    log_event(
+                        message="Brain Level-2 validation completed",
+                        stage="brain_validate",
+                        severity="NOTICE" if final_action == "BLOCK" else "INFO",
+                        event_id=event.event_id,
+                        agent_id=agent_id,
+                        tenant_id=tenant_id,
+                        level1_action=prev_action,
+                        level2_action=l2_action,
+                        verdict=final_action,
+                        confidence=verdict.confidence,
+                        second_level_triggered=triggered,
+                        escalated=escalated,
+                        allowlisted_override=allowlisted_override,
+                        latency_ms=brain_ms,
+                    )
 
         await self.store.record_event(agent_id, tenant_id, event, verdict.action)
         log_event(

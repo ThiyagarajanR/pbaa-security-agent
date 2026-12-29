@@ -203,4 +203,5 @@ def test_demo_verify_end_to_end_two_visit_flow():
     assert data["verdicts"][0]["action"] == "BLOCK"
     assert data["ruleDeltaPatch"] is not None
     assert host in data["ruleDeltaPatch"]["addDomains"]
-    assert data["serverRulesVersion"] == "2026.12.28.2"
+    assert data["serverRulesVersion"] != "2026.12.28.1"
+    assert data["ruleDeltaPatch"]["newVersion"] == data["serverRulesVersion"]

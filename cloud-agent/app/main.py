@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from .auth import AuthenticatedAgent, SlidingWindowRateLimiter, get_client_ip, verify_bearer_token
 from .config import Settings
 from .demo import create_demo_router
+from .graph.brain_client import BrainClient
 from .graph.engine import GraphEngine
 from .logging_utils import log_event
 from .middleware import PayloadSizeLimitMiddleware, TraceContextMiddleware
@@ -48,7 +49,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             jsonl_path=cfg.telemetry_jsonl_path,
         )
 
-    graph_engine = GraphEngine(cfg, store)
+    brain_client = BrainClient(cfg)
+    graph_engine = GraphEngine(cfg, store, brain_client=brain_client)
     rule_synthesizer = RuleSynthesizer(
         store,
         confidence_threshold=cfg.patch_confidence_threshold,
@@ -63,6 +65,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         storage_backend="memory",
         web_risk_api_key="",
         safe_browsing_api_key="",
+        brain_service_url="",
+        brain_api_key="",
     )
     demo_store = InMemoryStore(initial_version=cfg.initial_rules_version)
     demo_graph_engine = GraphEngine(demo_cfg, demo_store)
@@ -83,9 +87,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             storage_backend=cfg.storage_backend,
             rules_version=await store.get_current_version(),
             gemini_enabled=bool(cfg.gemini_api_key),
+            brain_enabled=brain_client.enabled,
         )
         yield
         await graph_engine.reputation_node.aclose()
+        await brain_client.aclose()
 
     app = FastAPI(
         title="PBAA Hybrid Browser Security Agent — Cloud Reasoning API",

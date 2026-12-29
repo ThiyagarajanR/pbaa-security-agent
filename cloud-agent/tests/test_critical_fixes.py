@@ -138,7 +138,8 @@ def test_c02_demo_reset_does_not_wipe_production_store_or_crash_gcp():
         },
     )
     assert r_prod.status_code == 200
-    assert r_prod.json()["serverRulesVersion"] == "2026.12.28.2"
+    bumped_ver = r_prod.json()["serverRulesVersion"]
+    assert bumped_ver != "2026.12.28.1"
 
     # Unauthenticated /demo/reset must return 200 (even with GcpStore) and NOT wipe production
     r_reset = client.post("/demo/reset")
@@ -146,7 +147,7 @@ def test_c02_demo_reset_does_not_wipe_production_store_or_crash_gcp():
 
     r_health = client.get("/health")
     assert r_health.status_code == 200
-    assert r_health.json()["rulesVersion"] == "2026.12.28.2"
+    assert r_health.json()["rulesVersion"] == bumped_ver
 
 
 @pytest.mark.asyncio

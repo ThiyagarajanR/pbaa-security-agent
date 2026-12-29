@@ -702,23 +702,77 @@
     }
   }
 
+  const ZERO_WIDTH_RE = /[\u200b\u200c\u200d\ufeff\u2060]/g;
+  const BASE64_BLOB_RE = /(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?/g;
+  const URL_ENCODED_RUN_RE = /(%[0-9A-Fa-f]{2}){4,}/;
+
+  function isMostlyPrintableAscii(str) {
+    if (!str || str.length < 8) return false;
+    let printable = 0;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if ((code >= 32 && code <= 126) || code === 9 || code === 10 || code === 13) printable += 1;
+    }
+    return printable / str.length >= 0.85;
+  }
+
+  function decodeLocalCandidates(raw) {
+    const cleaned = (raw || "").slice(0, 16384).replace(ZERO_WIDTH_RE, "");
+    const views = [cleaned];
+    let decodedCount = 0;
+    if (URL_ENCODED_RUN_RE.test(cleaned)) {
+      try {
+        const once = decodeURIComponent(cleaned.replace(/\+/g, " "));
+        if (once !== cleaned) {
+          views.push(once);
+          decodedCount += 1;
+        }
+      } catch {
+        // ignore malformed percent-encoding
+      }
+    }
+    const matches = cleaned.match(BASE64_BLOB_RE) || [];
+    for (let i = 0; i < matches.length && decodedCount < 8; i++) {
+      const blob = matches[i];
+      if (blob.length > 4096) continue;
+      try {
+        const padded = blob + "=".repeat((4 - (blob.length % 4)) % 4);
+        const decoded = atob(padded);
+        if (isMostlyPrintableAscii(decoded)) {
+          views.push(decoded.replace(ZERO_WIDTH_RE, ""));
+          decodedCount += 1;
+        }
+      } catch {
+        // ignore non-base64
+      }
+    }
+    return views;
+  }
+
   function evaluatePromptLocally(text) {
     const start = performance.now();
     let score = 0;
-    for (const re of PI_HIGH_PATTERNS) {
-      if (re.test(text)) {
-        score = Math.max(score, 0.92);
+    let obfuscated = false;
+    const views = decodeLocalCandidates(text);
+    for (let i = 0; i < views.length; i++) {
+      const view = views[i];
+      for (const re of PI_HIGH_PATTERNS) {
+        if (re.test(view)) {
+          score = Math.max(score, i > 0 ? 0.94 : 0.92);
+          if (i > 0) obfuscated = true;
+        }
       }
-    }
-    for (const re of PI_MED_PATTERNS) {
-      if (re.test(text)) {
-        score = Math.max(score, 0.58);
+      for (const re of PI_MED_PATTERNS) {
+        if (re.test(view)) {
+          score = Math.max(score, i > 0 ? 0.94 : 0.58);
+          if (i > 0) obfuscated = true;
+        }
       }
     }
     const latencyMs = Number((performance.now() - start).toFixed(2));
-    if (score >= 0.85) return { verdict: "BLOCK", score, latencyMs };
-    if (score >= 0.45) return { verdict: "FLAG", score, latencyMs };
-    return { verdict: "ALLOW", score, latencyMs };
+    if (score >= 0.85) return { verdict: "BLOCK", score, obfuscated, latencyMs };
+    if (score >= 0.45) return { verdict: "FLAG", score, obfuscated, latencyMs };
+    return { verdict: "ALLOW", score, obfuscated, latencyMs };
   }
 
   async function handleChatSend() {

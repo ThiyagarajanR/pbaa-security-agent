@@ -90,6 +90,10 @@ class Settings:
     patch_confidence_threshold: float = 0.85
     patch_min_quorum: int = 1
 
+    brain_service_url: str = ""
+    brain_api_key: str = ""
+    brain_timeout_sec: float = 2.5
+
     def __post_init__(self) -> None:
         if self.environment.strip().lower() == "production" and self.allow_dev_default_token:
             raise ValueError(
@@ -128,4 +132,7 @@ class Settings:
             demo_rate_limit_per_min=int(os.getenv("DEMO_RATE_LIMIT_PER_MIN", "30")),
             trusted_proxy_hops=max(0, int(os.getenv("TRUSTED_PROXY_HOPS", "0"))),
             patch_min_quorum=max(1, int(os.getenv("PATCH_MIN_QUORUM", "1"))),
+            brain_service_url=os.getenv("BRAIN_SERVICE_URL", "").strip(),
+            brain_api_key=os.getenv("BRAIN_API_KEY", "").strip(),
+            brain_timeout_sec=float(os.getenv("BRAIN_TIMEOUT_SEC", "2.5")),
         )

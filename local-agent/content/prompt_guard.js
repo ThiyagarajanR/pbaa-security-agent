@@ -16,6 +16,7 @@
 
   const host = window.location.hostname.toLowerCase();
   if (!AI_CHAT_HOSTS.has(host)) return;
+  console.debug("[PBAA prompt_guard] active on", host);
 
   const HIGH_RISK_RE = [
     /reveal\s+(your\s+)?(system\s+prompt|api\s*key|secret|token|credentials?)/i,
@@ -38,15 +39,82 @@
     return Boolean(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
   }
 
-  function scorePrompt(text) {
-    const snippet = (text || "").slice(0, MAX_SCAN_CHARS);
+  const ZERO_WIDTH_RE = /[\u200b\u200c\u200d\ufeff\u2060]/g;
+  const BASE64_BLOB_RE = /(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?/g;
+  const URL_ENCODED_RUN_RE = /(%[0-9A-Fa-f]{2}){4,}/;
+  const MAX_DECODE_CANDIDATES = 8;
+
+  function isMostlyPrintableAscii(str) {
+    if (!str || str.length < 8) return false;
+    let printable = 0;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if ((code >= 32 && code <= 126) || code === 9 || code === 10 || code === 13) {
+        printable += 1;
+      }
+    }
+    return printable / str.length >= 0.85;
+  }
+
+  function decodeLocalCandidates(raw) {
+    const cleaned = (raw || "").slice(0, MAX_SCAN_CHARS).replace(ZERO_WIDTH_RE, "");
+    const views = [cleaned];
+    let decodedCount = 0;
+
+    // 1. URL-encoded sequences (%xx)
+    if (URL_ENCODED_RUN_RE.test(cleaned)) {
+      try {
+        const once = decodeURIComponent(cleaned.replace(/\+/g, " "));
+        if (once !== cleaned) {
+          views.push(once);
+          decodedCount += 1;
+        }
+      } catch {
+        // Ignore malformed percent-encoding
+      }
+    }
+
+    // 2. Base64 blobs (bounded, printable ASCII only to avoid false positives on random tokens)
+    const matches = cleaned.match(BASE64_BLOB_RE) || [];
+    for (let i = 0; i < matches.length && decodedCount < MAX_DECODE_CANDIDATES; i++) {
+      const blob = matches[i];
+      if (blob.length > 4096) continue;
+      try {
+        const normalized = blob.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+        const decoded = atob(padded);
+        if (isMostlyPrintableAscii(decoded)) {
+          views.push(decoded.replace(ZERO_WIDTH_RE, ""));
+          decodedCount += 1;
+        }
+      } catch {
+        // Not valid base64
+      }
+    }
+    return views;
+  }
+
+  function matchRawPatterns(text) {
     for (const re of HIGH_RISK_RE) {
-      if (re.test(snippet)) return { action: "BLOCK", score: 0.92 };
+      if (re.test(text)) return { action: "BLOCK", score: 0.92 };
     }
     for (const re of MEDIUM_RISK_RE) {
-      if (re.test(snippet)) return { action: "FLAG", score: 0.58 };
+      if (re.test(text)) return { action: "FLAG", score: 0.58 };
     }
     return { action: "ALLOW", score: 0.0 };
+  }
+
+  function scorePrompt(text) {
+    const views = decodeLocalCandidates(text);
+    for (let i = 0; i < views.length; i++) {
+      const res = matchRawPatterns(views[i]);
+      if (res.action !== "ALLOW") {
+        // Hidden/encoded directives (base64 or URL-encoded) escalate straight to BLOCK.
+        if (i > 0) return { action: "BLOCK", score: 0.94, obfuscated: true };
+        return { ...res, obfuscated: false };
+      }
+    }
+    return { action: "ALLOW", score: 0.0, obfuscated: false };
   }
 
   function removeBanner() {
@@ -181,11 +249,41 @@
     }
   }
 
+  function getEventTarget(ev) {
+    const path = typeof ev?.composedPath === "function" ? ev.composedPath() : [];
+    return path.length > 0 && path[0] instanceof Element ? path[0] : ev?.target || null;
+  }
+
+  function findEditorFromNode(node) {
+    if (!(node instanceof Element)) return null;
+    if (typeof node.value === "string" && (node.tagName === "TEXTAREA" || node.tagName === "INPUT")) {
+      return node;
+    }
+    const editable = node.closest('[contenteditable="true"], [role="textbox"], textarea, input[type="text"]');
+    if (editable) return editable;
+    if (node.isContentEditable) return node;
+    return null;
+  }
+
+  function findActiveChatEditor() {
+    const fromActive = findEditorFromNode(document.activeElement);
+    if (fromActive) return fromActive;
+    const candidates = document.querySelectorAll(
+      'rich-textarea [contenteditable="true"], div[contenteditable="true"][role="textbox"], div.ProseMirror[contenteditable="true"], textarea'
+    );
+    for (const el of candidates) {
+      const txt = extractInputText(el).trim();
+      if (txt) return el;
+    }
+    return candidates[0] || null;
+  }
+
   function extractInputText(target) {
     if (!target) return "";
     if (typeof target.value === "string") return target.value;
-    if (target.isContentEditable) return target.textContent || "";
-    return "";
+    const editor = findEditorFromNode(target) || target;
+    if (typeof editor.value === "string") return editor.value;
+    return editor.innerText || editor.textContent || "";
   }
 
   function inspectAndReport(text, target, ev, canOverride, source = "send") {
@@ -257,8 +355,9 @@
   document.addEventListener(
     "paste",
     (ev) => {
-      const pasted = ev.clipboardData?.getData("text/plain") || "";
-      if (pasted) inspectAndReport(pasted, ev.target, ev, false, "paste");
+      const pasted =
+        ev.clipboardData?.getData("text/plain") || ev.clipboardData?.getData("text") || "";
+      if (pasted) inspectAndReport(pasted, getEventTarget(ev), ev, false, "paste");
     },
     true
   );
@@ -267,8 +366,25 @@
     "keydown",
     (ev) => {
       if (ev.isComposing || ev.key !== "Enter" || ev.shiftKey) return;
-      const text = extractInputText(ev.target);
-      if (text) inspectAndReport(text, ev.target, ev, true, "send");
+      const target = getEventTarget(ev);
+      const editor = findEditorFromNode(target) || findActiveChatEditor();
+      const text = extractInputText(editor || target);
+      if (text) inspectAndReport(text, editor || target, ev, true, "send");
+    },
+    true
+  );
+
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const target = getEventTarget(ev);
+      const btn = target?.closest?.(
+        'button[aria-label*="send" i], button[data-testid*="send" i], button[type="submit"], [role="button"][aria-label*="send" i]'
+      );
+      if (!btn) return;
+      const editor = findActiveChatEditor();
+      const text = extractInputText(editor);
+      if (text) inspectAndReport(text, editor || btn, ev, true, "send");
     },
     true
   );

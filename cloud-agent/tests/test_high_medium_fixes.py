@@ -137,8 +137,9 @@ async def test_h03_patch_min_quorum_enforced_when_ge_2():
         tenant_id="tenant-a",
         agent_id="ext-2",
     )
-    assert ver2 == "2026.12.28.2"
+    assert ver2 != "2026.12.28.1"
     assert patch2 is not None
+    assert patch2.new_version == ver2
     assert "quorum-phish.test" in patch2.add_domains
 
 

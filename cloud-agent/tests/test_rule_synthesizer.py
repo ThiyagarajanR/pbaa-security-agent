@@ -81,7 +81,7 @@ async def test_synthesizer_skips_protected_domain_and_emits_stale_delta():
             },
         ],
     )
-    assert ver == "2026.12.28.2"
+    assert ver != "2026.12.28.1"
     assert patch is not None
     assert "google.com" not in patch.add_domains
     assert "phish-site.test" in patch.add_domains
@@ -93,6 +93,6 @@ async def test_synthesizer_skips_protected_domain_and_emits_stale_delta():
         events=[],
         verdicts=[],
     )
-    assert ver2 == "2026.12.28.2"
+    assert ver2 == ver
     assert delta is not None
     assert "phish-site.test" in delta.add_domains

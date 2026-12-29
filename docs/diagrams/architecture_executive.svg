@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Google Sans, Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-3%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#202124" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect id="bg" x="0" y="0" width="1600" height="900" fill="#FFFFFF"/>
+
+  <!-- Top Header Bar (y=36..105) -->
+  <g id="header-bar">
+    <text id="header-title" x="60" y="66" font-size="28" font-weight="600" fill="#202124" letter-spacing="-0.3">PBAA — Hybrid Browser-Level Security Agent</text>
+    <text id="header-subtitle" x="60" y="95" font-size="16" font-weight="400" fill="#5F6368">Perceive → Decide → Act → Adapt  |  3-Tier Privacy-First Browser Security</text>
+
+    <!-- Right-aligned Perceive -> Decide -> Act -> Adapt Loop Badges -->
+    <rect id="phase-1-pill" x="1108" y="52" width="90" height="32" rx="16" fill="#E6F4EA" stroke="#CEEAD6" stroke-width="1"/>
+    <text id="phase-1-text" x="1153" y="73" text-anchor="middle" font-size="13" font-weight="600" fill="#137333">Perceive</text>
+
+    <text id="phase-arrow-1" x="1210" y="73" text-anchor="middle" font-size="14" font-weight="600" fill="#80868B">→</text>
+
+    <rect id="phase-2-pill" x="1222" y="52" width="84" height="32" rx="16" fill="#E8F0FE" stroke="#D2E3FC" stroke-width="1"/>
+    <text id="phase-2-text" x="1264" y="73" text-anchor="middle" font-size="13" font-weight="600" fill="#1967D2">Decide</text>
+
+    <text id="phase-arrow-2" x="1318" y="73" text-anchor="middle" font-size="14" font-weight="600" fill="#80868B">→</text>
+
+    <rect id="phase-3-pill" x="1330" y="52" width="72" height="32" rx="16" fill="#FCE8E6" stroke="#FAD2CF" stroke-width="1"/>
+    <text id="phase-3-text" x="1366" y="73" text-anchor="middle" font-size="13" font-weight="600" fill="#C5221F">Act</text>
+
+    <text id="phase-arrow-3" x="1414" y="73" text-anchor="middle" font-size="14" font-weight="600" fill="#80868B">→</text>
+
+    <rect id="phase-4-pill" x="1426" y="52" width="114" height="32" rx="16" fill="#FEF7E0" stroke="#FEEFC3" stroke-width="1"/>
+    <text id="phase-4-text" x="1483" y="73" text-anchor="middle" font-size="13" font-weight="600" fill="#B06000">Adapt &lt; 1 ms</text>
+
+    <line id="header-divider" x1="60" y1="118" x2="1540" y2="118" stroke="#E8EAED" stroke-width="1.5"/>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- CARD 1: Level 0 · Local Reflex Agent (x=60, y=150, w=420, h=560)    -->
+  <!-- =================================================================== -->
+  <g id="card-1">
+    <rect id="card-1-frame" x="60" y="150" width="420" height="560" rx="16" fill="#FFFFFF" stroke="#34A853" stroke-width="2" filter="url(#cardShadow)"/>
+
+    <!-- Card 1 Pill Header -->
+    <rect id="card-1-header" x="76" y="168" width="388" height="68" rx="12" fill="#E6F4EA"/>
+    <text id="card-1-title" x="94" y="196" font-size="18" font-weight="700" fill="#137333">Level 0 · Local Reflex Agent</text>
+    <text id="card-1-subtitle" x="94" y="220" font-size="13" font-weight="500" fill="#137333">Chrome MV3 Extension</text>
+
+    <!-- Card 1 Inner Module 1 -->
+    <rect id="c1-mod-1" x="76" y="256" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c1-mod-1-title" x="92" y="291" font-size="12.8" font-weight="600" fill="#202124">1. Protects Websites · Gemini · Claude · ChatGPT</text>
+    <text id="c1-mod-1-sub" x="92" y="319" font-size="12.2" font-weight="400" fill="#5F6368">Real-time shield across web pages &amp; AI chat surfaces</text>
+
+    <!-- Card 1 Inner Module 2 -->
+    <rect id="c1-mod-2" x="76" y="366" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c1-mod-2-title" x="92" y="401" font-size="14" font-weight="600" fill="#202124">2. C++ DNR Blocker (&lt; 1 ms)</text>
+    <text id="c1-mod-2-sub" x="92" y="429" font-size="12.2" font-weight="400" fill="#5F6368">Offline unsafe-site block via declarativeNetRequest</text>
+
+    <!-- Card 1 Inner Module 3 -->
+    <rect id="c1-mod-3" x="76" y="476" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c1-mod-3-title" x="92" y="511" font-size="14" font-weight="600" fill="#202124">3. Offline Prompt Guard</text>
+    <text id="c1-mod-3-sub" x="92" y="539" font-size="12.2" font-weight="400" fill="#5F6368">Plaintext, ZWSP, URL &amp; base64; raw chat stays local</text>
+
+    <!-- Card 1 Inner Module 4 -->
+    <rect id="c1-mod-4" x="76" y="586" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c1-mod-4-title" x="92" y="621" font-size="14" font-weight="600" fill="#202124">4. DOM &amp; Provenance Inspector + Storage</text>
+    <text id="c1-mod-4-sub" x="92" y="649" font-size="12.2" font-weight="400" fill="#5F6368">300-entry ring buffer, 3 snapshots, Allowlist</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- CARD 2: Level 1 · Cloud Verifier (x=590, y=150, w=420, h=560)       -->
+  <!-- =================================================================== -->
+  <g id="card-2">
+    <rect id="card-2-frame" x="590" y="150" width="420" height="560" rx="16" fill="#FFFFFF" stroke="#1A73E8" stroke-width="2" filter="url(#cardShadow)"/>
+
+    <!-- Card 2 Pill Header -->
+    <rect id="card-2-header" x="606" y="168" width="388" height="68" rx="12" fill="#E8F0FE"/>
+    <text id="card-2-title" x="624" y="196" font-size="18" font-weight="700" fill="#1967D2">Level 1 · Cloud Verifier</text>
+    <text id="card-2-subtitle" x="624" y="220" font-size="13" font-weight="500" fill="#1967D2">pbaa-verify · Cloud Run (asia-south1)</text>
+
+    <!-- Card 2 Inner Module 1 -->
+    <rect id="c2-mod-1" x="606" y="256" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c2-mod-1-title" x="622" y="291" font-size="14" font-weight="600" fill="#202124">1. POST /verify-and-sync</text>
+    <text id="c2-mod-1-sub" x="622" y="319" font-size="12.2" font-weight="400" fill="#5F6368">Bearer auth, 1 MB cap, rate limit, tenant isolation</text>
+
+    <!-- Card 2 Inner Module 2 -->
+    <rect id="c2-mod-2" x="606" y="366" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c2-mod-2-title" x="622" y="401" font-size="14" font-weight="600" fill="#202124">2. Bounded Graph (&lt;= 2 hops)</text>
+    <text id="c2-mod-2-sub" x="622" y="429" font-size="12.2" font-weight="400" fill="#5F6368">Context → Reputation → Gemini 2.5 Flash</text>
+
+    <!-- Card 2 Inner Module 3 -->
+    <rect id="c2-mod-3" x="606" y="476" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c2-mod-3-title" x="622" y="511" font-size="14" font-weight="600" fill="#202124">3. Adaptive Rule Synthesizer</text>
+    <text id="c2-mod-3-sub" x="622" y="539" font-size="12.2" font-weight="400" fill="#5F6368">RE2-safe + domainHash check → ruleDeltaPatch</text>
+
+    <!-- Card 2 Inner Module 4 -->
+    <rect id="c2-mod-4" x="606" y="586" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c2-mod-4-title" x="622" y="621" font-size="14" font-weight="600" fill="#202124">4. Isolated Public Demo Sandbox</text>
+    <text id="c2-mod-4-sub" x="622" y="649" font-size="12.2" font-weight="400" fill="#5F6368">GET /, Allow / Warn / Block + Override</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- CARD 3: Level 2 · Specialist Brain (x=1120, y=150, w=420, h=560)    -->
+  <!-- =================================================================== -->
+  <g id="card-3">
+    <rect id="card-3-frame" x="1120" y="150" width="420" height="560" rx="16" fill="#FFFFFF" stroke="#EA4335" stroke-width="2" filter="url(#cardShadow)"/>
+
+    <!-- Card 3 Pill Header -->
+    <rect id="card-3-header" x="1136" y="168" width="388" height="68" rx="12" fill="#FCE8E6"/>
+    <text id="card-3-title" x="1154" y="196" font-size="18" font-weight="700" fill="#C5221F">Level 2 · Specialist Brain</text>
+    <text id="card-3-subtitle" x="1154" y="220" font-size="13" font-weight="500" fill="#C5221F">pbaa-brain · Cloud Run (Private)</text>
+
+    <!-- Card 3 Inner Module 1 -->
+    <rect id="c3-mod-1" x="1136" y="256" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c3-mod-1-title" x="1152" y="291" font-size="14" font-weight="600" fill="#202124">1. X-Brain-Key Auth</text>
+    <text id="c3-mod-1-sub" x="1152" y="319" font-size="12.2" font-weight="400" fill="#5F6368">512 KB cap, fail-open fallback to Level 1</text>
+
+    <!-- Card 3 Inner Module 2 -->
+    <rect id="c3-mod-2" x="1136" y="366" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c3-mod-2-title" x="1152" y="401" font-size="14" font-weight="600" fill="#202124">2. Deep Analyzers</text>
+    <text id="c3-mod-2-sub" x="1152" y="429" font-size="11.8" font-weight="400" fill="#5F6368">Punycode/Homoglyph IDN, Base64/Hex/URL/ROT13 Decoder</text>
+
+    <!-- Card 3 Inner Module 3 -->
+    <rect id="c3-mod-3" x="1136" y="476" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c3-mod-3-title" x="1152" y="511" font-size="14" font-weight="600" fill="#202124">3. CaMeL Taint-Egress Policy</text>
+    <text id="c3-mod-3-sub" x="1152" y="539" font-size="12.2" font-weight="400" fill="#5F6368">Capability &amp; provenance policy (arXiv:2503.18813)</text>
+
+    <!-- Card 3 Inner Module 4 -->
+    <rect id="c3-mod-4" x="1136" y="586" width="388" height="94" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <text id="c3-mod-4-title" x="1152" y="621" font-size="14" font-weight="600" fill="#202124">4. Gemini 2.5 Pro + Spotlighting Nonces</text>
+    <text id="c3-mod-4-sub" x="1152" y="649" font-size="12" font-weight="400" fill="#5F6368">Spotlighting delimiters (arXiv:2505.14534) + Audit Logs</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- ARROWS & PILL LABEL BADGES IN DEDICATED WHITESPACE CHANNELS         -->
+  <!-- =================================================================== -->
+
+  <!-- Arrow 1: Tier 1 -> Tier 2 (x=480..590, y=330, solid blue #1A73E8) -->
+  <g id="arrow-t1-t2">
+    <rect id="badge-t1-t2" x="483" y="256" width="104" height="64" rx="10" fill="#E8F0FE" stroke="#AECBFA" stroke-width="1"/>
+    <text id="badge-t1-t2-l1" x="535" y="274" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1967D2">FLAG /</text>
+    <text id="badge-t1-t2-l2" x="535" y="288" text-anchor="middle" font-size="8.2" font-weight="700" fill="#1967D2">ALLOW_UNCERTAIN</text>
+    <text id="badge-t1-t2-l3" x="535" y="308" text-anchor="middle" font-size="9.0" font-weight="500" fill="#5F6368">(no raw chat text)</text>
+
+    <line id="line-t1-t2" x1="483" y1="330" x2="580" y2="330" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon id="head-t1-t2" points="578,324 588,330 578,336" fill="#1A73E8"/>
+  </g>
+
+  <!-- Arrow 2: Tier 2 -> Tier 3 (x=1010..1120, y=330, solid red #EA4335) -->
+  <g id="arrow-t2-t3">
+    <rect id="badge-t2-t3" x="1013" y="256" width="104" height="64" rx="10" fill="#FCE8E6" stroke="#FAD2CF" stroke-width="1"/>
+    <text id="badge-t2-t3-l1" x="1065" y="275" text-anchor="middle" font-size="9.5" font-weight="700" fill="#C5221F">Escalated events</text>
+    <text id="badge-t2-t3-l2" x="1065" y="292" text-anchor="middle" font-size="9.0" font-weight="500" fill="#5F6368">(canary, PI,</text>
+    <text id="badge-t2-t3-l3" x="1065" y="307" text-anchor="middle" font-size="9.0" font-weight="500" fill="#5F6368">conf &lt; 0.90)</text>
+
+    <line id="line-t2-t3" x1="1013" y1="330" x2="1110" y2="330" stroke="#EA4335" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon id="head-t2-t3" points="1108,324 1118,330 1108,336" fill="#EA4335"/>
+  </g>
+
+  <!-- Arrow 3: Tier 3 -> Tier 2 (x=1010..1120, y=520, solid #5F6368) -->
+  <g id="arrow-t3-t2">
+    <rect id="badge-t3-t2" x="1013" y="442" width="104" height="68" rx="10" fill="#F1F3F4" stroke="#DADCE0" stroke-width="1"/>
+    <text id="badge-t3-t2-l1" x="1065" y="459" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3C4043">Final Level-2</text>
+    <text id="badge-t3-t2-l2" x="1065" y="472" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3C4043">verdict</text>
+    <text id="badge-t3-t2-l3" x="1065" y="489" text-anchor="middle" font-size="8.8" font-weight="500" fill="#5F6368">(never downgrades</text>
+    <text id="badge-t3-t2-l4" x="1065" y="502" text-anchor="middle" font-size="8.8" font-weight="500" fill="#5F6368">blocks)</text>
+
+    <line id="line-t3-t2" x1="1117" y1="520" x2="1020" y2="520" stroke="#5F6368" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon id="head-t3-t2" points="1022,514 1012,520 1022,526" fill="#5F6368"/>
+  </g>
+
+  <!-- Arrow 4: Tier 2 -> Tier 1 Curved Return Arc (x=800,y=710 -> y=775 -> x=270,y=710) -->
+  <g id="arrow-t2-t1-adapt">
+    <path id="curve-t2-t1" d="M 800 713 C 800 775, 735 775, 535 775 C 335 775, 270 775, 270 721" fill="none" stroke="#34A853" stroke-width="2.5" stroke-dasharray="8 6" stroke-linecap="round"/>
+    <polygon id="head-t2-t1" points="264,723 270,713 276,723" fill="#34A853"/>
+
+    <rect id="badge-t2-t1" x="275" y="780" width="520" height="28" rx="14" fill="#E6F4EA" stroke="#34A853" stroke-width="1.25"/>
+    <text id="badge-t2-t1-text" x="535" y="798.5" text-anchor="middle" font-size="12.2" font-weight="600" fill="#137333">ruleDeltaPatch — Visit #2 blocked locally in &lt; 5 ms (0 cloud calls)</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- BOTTOM FOOTER STRIP (y=835..875)                                    -->
+  <!-- =================================================================== -->
+  <g id="footer-strip">
+    <rect id="footer-bg" x="60" y="835" width="1480" height="40" rx="10" fill="#F8F9FA" stroke="#E8EAED" stroke-width="1"/>
+    <text id="footer-text" x="800" y="860" text-anchor="middle" font-size="13.5" font-weight="500" fill="#3C4043">Privacy-first  ·  Zero local LLM  ·  Fail-open  ·  50/50 pytest  ·  21/21 live Cloud Run evals  ·  Built on Google Cloud Run + Gemini</text>
+  </g>
+</svg>

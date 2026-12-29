@@ -1,0 +1,368 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">PBAA — End-to-End Request Lifecycle &amp; Two-Visit Immunity</title>
+  <desc id="svg-desc">How Visit #1 learns in the cloud across Level 0 Browser Extension, Level 1 Cloud Verifier, and Level 2 Specialist Brain, while Visit #2 and Offline AI Chat Guard block in under 1 millisecond on-device.</desc>
+
+  <defs>
+    <style>
+      .font-sans {
+        font-family: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+      .font-mono {
+        font-family: 'JetBrains Mono', 'Roboto Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+      }
+    </style>
+
+    <!-- Subtle Material 3 elevation shadow -->
+    <filter id="card-shadow" x="-2%" y="-4%" width="104%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#202124" flood-opacity="0.06"/>
+    </filter>
+
+    <!-- Soft Amber-to-Blue horizontal gradient for Band 3 -->
+    <linearGradient id="band3-bg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FEF7E0"/>
+      <stop offset="48%" stop-color="#FFFDF7"/>
+      <stop offset="100%" stop-color="#EEF4FE"/>
+    </linearGradient>
+
+    <linearGradient id="band3-hdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FDE9B2"/>
+      <stop offset="50%" stop-color="#F8F1DC"/>
+      <stop offset="100%" stop-color="#DAE8FC"/>
+    </linearGradient>
+
+    <!-- Crisp Arrow Markers -->
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1A73E8"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#EA4335"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34A853"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Material Design 3 Canvas -->
+  <rect x="0" y="0" width="1600" height="900" fill="#FFFFFF"/>
+
+  <!-- =================================================================== -->
+  <!-- TOP HEADER BAR (y = 22..92)                                         -->
+  <!-- =================================================================== -->
+  <g class="font-sans">
+    <text x="80" y="52" font-size="26" font-weight="700" fill="#202124" letter-spacing="-0.3">PBAA — End-to-End Request Lifecycle &amp; Two-Visit Immunity</text>
+    <text x="80" y="79" font-size="15.5" font-weight="500" fill="#5F6368">How Visit #1 Learns in the Cloud and Visit #2 Blocks in &lt; 1 ms Offline</text>
+
+    <!-- Perceive -> Decide -> Act -> Adapt Loop Pill (Top Right) -->
+    <rect x="1064" y="32" width="456" height="44" rx="22" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <rect x="1076" y="41" width="84" height="26" rx="13" fill="#E6F4EA" stroke="#34A853" stroke-width="1"/>
+    <text x="1118" y="58" font-size="12" font-weight="700" fill="#137333" text-anchor="middle">Perceive</text>
+    <text x="1173" y="58" font-size="13" font-weight="700" fill="#5F6368" text-anchor="middle">→</text>
+
+    <rect x="1186" y="41" width="76" height="26" rx="13" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1"/>
+    <text x="1224" y="58" font-size="12" font-weight="700" fill="#1967D2" text-anchor="middle">Decide</text>
+    <text x="1275" y="58" font-size="13" font-weight="700" fill="#5F6368" text-anchor="middle">→</text>
+
+    <rect x="1288" y="41" width="62" height="26" rx="13" fill="#FCE8E6" stroke="#EA4335" stroke-width="1"/>
+    <text x="1319" y="58" font-size="12" font-weight="700" fill="#C5221F" text-anchor="middle">Act</text>
+    <text x="1363" y="58" font-size="13" font-weight="700" fill="#5F6368" text-anchor="middle">→</text>
+
+    <rect x="1376" y="41" width="74" height="26" rx="13" fill="#FEF7E0" stroke="#FBBC04" stroke-width="1.2"/>
+    <text x="1413" y="58" font-size="12" font-weight="700" fill="#9A5200" text-anchor="middle">Adapt</text>
+    <text x="1484" y="58" font-size="11.5" font-weight="600" fill="#5F6368" text-anchor="middle">Loop</text>
+  </g>
+
+  <!-- Subtle Vertical Swimlane Guides Behind Bands -->
+  <g>
+    <rect x="80" y="158" width="420" height="646" fill="none" stroke="#E8EAED" stroke-width="1" stroke-dasharray="4,4"/>
+    <rect x="590" y="158" width="420" height="646" fill="none" stroke="#E8EAED" stroke-width="1" stroke-dasharray="4,4"/>
+    <rect x="1100" y="158" width="420" height="646" fill="none" stroke="#E8EAED" stroke-width="1" stroke-dasharray="4,4"/>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- THREE VERTICAL SWIMLANE COLUMN HEADERS (y = 104..158)               -->
+  <!-- =================================================================== -->
+  <g class="font-sans" filter="url(#card-shadow)">
+    <!-- Column A: x = 80..500 -->
+    <rect x="80" y="104" width="420" height="54" rx="10" fill="#E6F4EA" stroke="#34A853" stroke-width="1.75"/>
+    <rect x="88" y="113" width="6" height="36" rx="3" fill="#34A853"/>
+    <text x="104" y="127" font-size="14.5" font-weight="700" fill="#137333">Level 0 · Browser Extension (local-agent/)</text>
+    <text x="104" y="146" font-size="12" font-weight="500" fill="#1E8E3E">Chrome MV3  ·  On-Device Reflex &amp; C++ DNR</text>
+
+    <!-- Column B: x = 590..1010 -->
+    <rect x="590" y="104" width="420" height="54" rx="10" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.75"/>
+    <rect x="598" y="113" width="6" height="36" rx="3" fill="#1A73E8"/>
+    <text x="614" y="127" font-size="14.5" font-weight="700" fill="#1967D2">Level 1 · Cloud Verifier (pbaa-verify)</text>
+    <text x="614" y="146" font-size="12" font-weight="500" fill="#1A73E8">Cloud Run (asia-south1)  ·  Bounded Graph &amp; Sync</text>
+
+    <!-- Column C: x = 1100..1520 -->
+    <rect x="1100" y="104" width="420" height="54" rx="10" fill="#FCE8E6" stroke="#EA4335" stroke-width="1.75"/>
+    <rect x="1108" y="113" width="6" height="36" rx="3" fill="#EA4335"/>
+    <text x="1124" y="127" font-size="14.5" font-weight="700" fill="#C5221F">Level 2 · Specialist Brain (pbaa-brain)</text>
+    <text x="1124" y="146" font-size="12" font-weight="500" fill="#D93025">Cloud Run (Private)  ·  Deep Analyzers &amp; Gemini Pro</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- BAND 1 (y = 175..410) — VISIT #1: UNKNOWN THREAT & ESCALATION       -->
+  <!-- =================================================================== -->
+  <g class="font-sans">
+    <!-- Band 1 Outer Container -->
+    <rect x="56" y="175" width="1488" height="235" rx="14" fill="#F8FAFD" stroke="#D2E3FC" stroke-width="1.5"/>
+    <!-- Band 1 Header Bar -->
+    <path d="M 70 175 H 1530 A 14 14 0 0 1 1544 189 V 205 H 56 V 189 A 14 14 0 0 1 70 175 Z" fill="#E8F0FE"/>
+    <line x1="56" y1="205" x2="1544" y2="205" stroke="#D2E3FC" stroke-width="1.25"/>
+
+    <rect x="72" y="180" width="72" height="20" rx="10" fill="#1A73E8"/>
+    <text x="108" y="194" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">BAND 1</text>
+    <text x="156" y="195" font-size="13.5" font-weight="700" fill="#202124">Visit #1 — Unknown Threat, Bounded Cloud Escalation &amp; Adaptive Rule Synthesis</text>
+    <text x="1526" y="195" font-size="12" font-weight="600" fill="#1967D2" text-anchor="end">1st Exposure: Perceive → Decide → Adapt</text>
+
+    <!-- STEP 1 Card (Col A, Upper Row: x=80..500, y=213..305) -->
+    <g filter="url(#card-shadow)">
+      <rect x="80" y="213" width="420" height="92" rx="10" fill="#FFFFFF" stroke="#34A853" stroke-width="1.5"/>
+    </g>
+    <rect x="94" y="221" width="106" height="20" rx="10" fill="#E6F4EA"/>
+    <text x="147" y="235" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">1 · PERCEIVE</text>
+    <rect x="208" y="221" width="68" height="20" rx="10" fill="#E6F4EA"/>
+    <text x="242" y="235" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">&lt; 5 ms</text>
+    <rect x="284" y="221" width="202" height="20" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1"/>
+    <text x="385" y="235" font-size="10.5" font-weight="600" fill="#5F6368" text-anchor="middle">Strips PII &amp; raw chat text</text>
+
+    <text x="94" y="259" font-size="13.5" font-weight="700" fill="#202124">Page / Form / Prompt Inspected Locally</text>
+    <text x="94" y="278" font-size="11.5" font-weight="400" fill="#3C4043">Returns ALLOW_UNCERTAIN or FLAG on novel threat</text>
+    <text x="94" y="295" font-size="11.5" font-weight="600" fill="#137333">Queues sanitized signal (zero raw chat text sent)</text>
+
+    <!-- Arrow Step 1 -> Step 2 (Channel AB: x=500..590, y=259) -->
+    <text x="545" y="247" font-size="10.5" font-weight="700" fill="#1967D2" text-anchor="middle">FLAG Signal</text>
+    <line x1="500" y1="259" x2="586" y2="259" stroke="#1A73E8" stroke-width="2.25" marker-end="url(#arrow-blue)"/>
+    <text x="545" y="275" font-size="10" font-weight="500" fill="#5F6368" text-anchor="middle">No PII / chat</text>
+
+    <!-- STEP 2 Card (Col B, Upper Row: x=590..1010, y=213..305) -->
+    <g filter="url(#card-shadow)">
+      <rect x="590" y="213" width="420" height="92" rx="10" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5"/>
+    </g>
+    <rect x="604" y="221" width="116" height="20" rx="10" fill="#E8F0FE"/>
+    <text x="662" y="235" font-size="10.5" font-weight="700" fill="#1967D2" text-anchor="middle">2 · DECIDE (L1)</text>
+    <rect x="728" y="221" width="88" height="20" rx="10" fill="#E8F0FE"/>
+    <text x="772" y="235" font-size="10.5" font-weight="700" fill="#1967D2" text-anchor="middle">&lt;= 2 hops</text>
+    <rect x="824" y="221" width="172" height="20" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1"/>
+    <text x="910" y="235" font-size="10.5" font-weight="600" fill="#5F6368" text-anchor="middle">POST /verify-and-sync</text>
+
+    <text x="604" y="259" font-size="13.5" font-weight="700" fill="#202124">Bounded Graph Verification</text>
+    <text x="604" y="278" font-size="11.5" font-weight="400" fill="#3C4043">Runs Context + Reputation + Gemini 2.5 Flash</text>
+    <text x="604" y="295" font-size="11.5" font-weight="600" fill="#1967D2">Escalates canary, PI, taint, or conf &lt; 0.90 to L2</text>
+
+    <!-- Arrow Step 2 -> Step 3 (Channel BC: x=1010..1100, y=259) -->
+    <text x="1055" y="247" font-size="10.5" font-weight="700" fill="#C5221F" text-anchor="middle">Escalate L2</text>
+    <line x1="1010" y1="259" x2="1096" y2="259" stroke="#EA4335" stroke-width="2.25" marker-end="url(#arrow-red)"/>
+    <text x="1055" y="275" font-size="10" font-weight="500" fill="#5F6368" text-anchor="middle">/validate</text>
+
+    <!-- STEP 3 Card (Col C, Full Band Height: x=1100..1520, y=213..401) -->
+    <g filter="url(#card-shadow)">
+      <rect x="1100" y="213" width="420" height="188" rx="10" fill="#FFFFFF" stroke="#EA4335" stroke-width="1.75"/>
+    </g>
+    <rect x="1114" y="221" width="120" height="20" rx="10" fill="#FCE8E6"/>
+    <text x="1174" y="235" font-size="10.5" font-weight="700" fill="#C5221F" text-anchor="middle">3 · DECIDE (L2)</text>
+    <rect x="1242" y="221" width="110" height="20" rx="10" fill="#FCE8E6"/>
+    <text x="1297" y="235" font-size="10.5" font-weight="700" fill="#C5221F" text-anchor="middle">X-Brain-Key</text>
+    <rect x="1360" y="221" width="146" height="20" rx="10" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1"/>
+    <text x="1433" y="235" font-size="10.5" font-weight="600" fill="#5F6368" text-anchor="middle">Fail-open fallback</text>
+
+    <text x="1114" y="259" font-size="13.5" font-weight="700" fill="#202124">Specialist Escalation in pbaa-brain</text>
+    <text x="1114" y="280" font-size="11.5" font-weight="400" fill="#3C4043">• Decodes Base64 / Hex / ROT13 obfuscated payloads</text>
+    <text x="1114" y="299" font-size="11.5" font-weight="400" fill="#3C4043">• Checks Punycode (xn--) &amp; brand homoglyphs</text>
+    <text x="1114" y="318" font-size="11.5" font-weight="500" fill="#202124">• CaMeL Taint-Egress Policy (arXiv:2503.18813)</text>
+    <text x="1114" y="337" font-size="11.5" font-weight="500" fill="#202124">• Gemini 2.5 Pro Spotlighting (arXiv:2505.14534)</text>
+
+    <rect x="1114" y="350" width="392" height="39" rx="8" fill="#FCE8E6" stroke="#EA4335" stroke-width="1.25"/>
+    <text x="1310" y="374" font-size="12.5" font-weight="700" fill="#C5221F" text-anchor="middle">Returns Consensus Verdict: BLOCK (0.96)</text>
+
+    <!-- Return Arrow Step 3 -> Step 4 (Channel BC: x=1100..1010, y=360) -->
+    <text x="1055" y="348" font-size="10.5" font-weight="700" fill="#C5221F" text-anchor="middle">BLOCK (0.96)</text>
+    <line x1="1100" y1="360" x2="1014" y2="360" stroke="#EA4335" stroke-width="2.25" marker-end="url(#arrow-red)"/>
+    <text x="1055" y="376" font-size="10" font-weight="500" fill="#5F6368" text-anchor="middle">L2 Verdict</text>
+
+    <!-- STEP 4 Synthesizer Card (Col B, Lower Row: x=590..1010, y=317..401) -->
+    <g filter="url(#card-shadow)">
+      <rect x="590" y="317" width="420" height="84" rx="10" fill="#FFFFFF" stroke="#34A853" stroke-width="1.5"/>
+    </g>
+    <rect x="604" y="325" width="116" height="20" rx="10" fill="#E6F4EA"/>
+    <text x="662" y="339" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">4 · ADAPT (L1)</text>
+    <rect x="728" y="325" width="136" height="20" rx="10" fill="#E8F0FE"/>
+    <text x="796" y="339" font-size="10.5" font-weight="700" fill="#1967D2" text-anchor="middle">RE2 + domainHash</text>
+
+    <text x="604" y="363" font-size="13" font-weight="700" fill="#202124">Rule Synthesizer Validates &amp; Emits Patch</text>
+    <text x="604" y="382" font-size="11.5" font-weight="400" fill="#3C4043">Linear-time RE2 + sha256 domainHash → ruleDeltaPatch</text>
+
+    <!-- Dashed Green Arrow Step 4 Col B -> Col A (Channel AB: x=590..500, y=360) -->
+    <text x="545" y="348" font-size="10" font-weight="700" fill="#137333" text-anchor="middle">ruleDeltaPatch</text>
+    <line x1="590" y1="360" x2="504" y2="360" stroke="#34A853" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-green)"/>
+    <text x="545" y="376" font-size="10" font-weight="600" fill="#137333" text-anchor="middle">Atomic sync</text>
+
+    <!-- STEP 4 Local Commit Card (Col A, Lower Row: x=80..500, y=317..401) -->
+    <g filter="url(#card-shadow)">
+      <rect x="80" y="317" width="420" height="84" rx="10" fill="#F1F9F3" stroke="#34A853" stroke-width="1.75"/>
+    </g>
+    <rect x="94" y="325" width="124" height="20" rx="10" fill="#34A853"/>
+    <text x="156" y="339" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">4 · ADAPT (SYNC)</text>
+    <rect x="226" y="325" width="152" height="20" rx="10" fill="#FFFFFF" stroke="#81C995" stroke-width="1"/>
+    <text x="302" y="339" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">3-Snapshot History</text>
+
+    <text x="94" y="363" font-size="13" font-weight="700" fill="#137333">Synced into Chrome C++ DNR Engine</text>
+    <text x="94" y="382" font-size="11.5" font-weight="500" fill="#3C4043">Atomic ruleDeltaPatch commit + 3-snapshot rollback</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- BAND 2 (y = 440..610) — VISIT #2: INSTANT LOCAL IMMUNITY            -->
+  <!-- =================================================================== -->
+  <g class="font-sans">
+    <!-- Highlighted Soft Green Band (#E6F4EA tint) -->
+    <rect x="56" y="440" width="1488" height="170" rx="14" fill="#E6F4EA" stroke="#34A853" stroke-width="2"/>
+    <path d="M 70 440 H 1530 A 14 14 0 0 1 1544 454 V 472 H 56 V 454 A 14 14 0 0 1 70 440 Z" fill="#CEEAD6"/>
+    <line x1="56" y1="472" x2="1544" y2="472" stroke="#81C995" stroke-width="1.25"/>
+
+    <rect x="72" y="446" width="72" height="20" rx="10" fill="#137333"/>
+    <text x="108" y="460" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">BAND 2</text>
+    <text x="156" y="461" font-size="13.5" font-weight="700" fill="#0D652D">Visit #2 — Instant Local Immunity (Zero Cloud Calls  ·  &lt; 1 ms Offline Block)</text>
+    <text x="1526" y="461" font-size="12" font-weight="700" fill="#137333" text-anchor="end">2nd+ Exposure: Act Locally in &lt; 1 ms</text>
+
+    <!-- Col A Active Local Block Card (x=80..500, y=482..598) -->
+    <g filter="url(#card-shadow)">
+      <rect x="80" y="482" width="420" height="116" rx="10" fill="#FFFFFF" stroke="#34A853" stroke-width="2"/>
+    </g>
+    <rect x="94" y="490" width="122" height="20" rx="10" fill="#34A853"/>
+    <text x="155" y="504" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">5 · ACT OFFLINE</text>
+    <rect x="224" y="490" width="124" height="20" rx="10" fill="#E6F4EA" stroke="#34A853" stroke-width="1"/>
+    <text x="286" y="504" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">&lt; 1 ms C++ DNR</text>
+
+    <text x="94" y="527" font-size="13.5" font-weight="700" fill="#202124">Revisit Blocked by Chrome C++ DNR Offline</text>
+    <text x="94" y="546" font-size="11.5" font-weight="400" fill="#3C4043">Unsafe navigation halted natively before page load</text>
+
+    <rect x="94" y="556" width="392" height="32" rx="7" fill="#F1F9F3" stroke="#81C995" stroke-width="1.2"/>
+    <text x="290" y="576" font-size="11.5" font-weight="700" fill="#137333" text-anchor="middle">False-positive "Allow website" override with confirmation</text>
+
+    <!-- Channel AB Zero-Bytes Badge (x=500..590) -->
+    <line x1="500" y1="540" x2="508" y2="540" stroke="#81C995" stroke-width="2" stroke-dasharray="3,3"/>
+    <rect x="508" y="519" width="74" height="42" rx="8" fill="#FFFFFF" stroke="#34A853" stroke-width="1.5"/>
+    <text x="545" y="537" font-size="11" font-weight="700" fill="#137333" text-anchor="middle">0 bytes</text>
+    <text x="545" y="553" font-size="9.5" font-weight="600" fill="#5F6368" text-anchor="middle">Offline</text>
+    <line x1="582" y1="540" x2="590" y2="540" stroke="#81C995" stroke-width="2" stroke-dasharray="3,3"/>
+
+    <!-- Col B Bypassed Card (x=590..1010, y=482..598) -->
+    <rect x="590" y="482" width="420" height="116" rx="10" fill="#F6FBF7" stroke="#81C995" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <rect x="604" y="490" width="134" height="20" rx="10" fill="#E6F4EA"/>
+    <text x="671" y="504" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">ZERO CLOUD CALLS</text>
+    <rect x="746" y="490" width="112" height="20" rx="10" fill="#FFFFFF" stroke="#A8DAB5" stroke-width="1"/>
+    <text x="802" y="504" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">0 Bytes Sent</text>
+
+    <text x="604" y="531" font-size="13.5" font-weight="700" fill="#137333">0 Bytes Sent to Level 1 (pbaa-verify)</text>
+    <text x="604" y="553" font-size="11.5" font-weight="400" fill="#5F6368">Zero network latency, zero HTTP calls, zero Gemini Flash cost</text>
+    <text x="604" y="574" font-size="11.5" font-weight="600" fill="#137333">Full local immunity even when completely offline</text>
+
+    <!-- Channel BC Zero-Bytes Badge (x=1010..1100) -->
+    <line x1="1010" y1="540" x2="1018" y2="540" stroke="#81C995" stroke-width="2" stroke-dasharray="3,3"/>
+    <rect x="1018" y="519" width="74" height="42" rx="8" fill="#FFFFFF" stroke="#81C995" stroke-width="1.5"/>
+    <text x="1055" y="537" font-size="11" font-weight="700" fill="#137333" text-anchor="middle">0 bytes</text>
+    <text x="1055" y="553" font-size="9.5" font-weight="600" fill="#5F6368" text-anchor="middle">Asleep</text>
+    <line x1="1092" y1="540" x2="1100" y2="540" stroke="#81C995" stroke-width="2" stroke-dasharray="3,3"/>
+
+    <!-- Col C Bypassed Card (x=1100..1520, y=482..598) -->
+    <rect x="1100" y="482" width="420" height="116" rx="10" fill="#F6FBF7" stroke="#81C995" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <rect x="1114" y="490" width="134" height="20" rx="10" fill="#E6F4EA"/>
+    <text x="1181" y="504" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">ZERO BRAIN CALLS</text>
+    <rect x="1256" y="490" width="112" height="20" rx="10" fill="#FFFFFF" stroke="#A8DAB5" stroke-width="1"/>
+    <text x="1312" y="504" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">0 Bytes Sent</text>
+
+    <text x="1114" y="531" font-size="13.5" font-weight="700" fill="#137333">0 Bytes Sent to Level 2 (pbaa-brain)</text>
+    <text x="1114" y="553" font-size="11.5" font-weight="400" fill="#5F6368">Specialist Brain &amp; Gemini 2.5 Pro remain untouched</text>
+    <text x="1114" y="574" font-size="11.5" font-weight="600" fill="#137333">Cloud reasoning amortized across all subsequent visits</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- BAND 3 (y = 640..795) — OFFLINE AI CHAT GUARD                       -->
+  <!-- =================================================================== -->
+  <g class="font-sans">
+    <!-- Soft Amber/Blue Band -->
+    <rect x="56" y="640" width="1488" height="155" rx="14" fill="url(#band3-bg)" stroke="#FBBC04" stroke-width="1.75"/>
+    <path d="M 70 640 H 1530 A 14 14 0 0 1 1544 654 V 671 H 56 V 654 A 14 14 0 0 1 70 640 Z" fill="url(#band3-hdr)"/>
+    <line x1="56" y1="671" x2="1544" y2="671" stroke="#F6C945" stroke-width="1.25"/>
+
+    <rect x="72" y="646" width="72" height="20" rx="10" fill="#9A5200"/>
+    <text x="108" y="660" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">BAND 3</text>
+    <text x="156" y="661" font-size="13.5" font-weight="700" fill="#202124">Offline AI Chat Guard — Protects Gemini  ·  Claude  ·  ChatGPT</text>
+    <text x="1526" y="661" font-size="12" font-weight="700" fill="#1967D2" text-anchor="end">On-Device Prompt Guard  ·  Zero Prompt Leakage</text>
+
+    <!-- Col A Prompt Guard Card (x=80..500, y=680..784) -->
+    <g filter="url(#card-shadow)">
+      <rect x="80" y="680" width="420" height="104" rx="10" fill="#FFFFFF" stroke="#FBBC04" stroke-width="2"/>
+    </g>
+    <rect x="94" y="688" width="144" height="20" rx="10" fill="#FEF7E0" stroke="#FBBC04" stroke-width="1"/>
+    <text x="166" y="702" font-size="10.5" font-weight="700" fill="#9A5200" text-anchor="middle">6 · prompt_guard.js</text>
+    <rect x="246" y="688" width="128" height="20" rx="10" fill="#E6F4EA"/>
+    <text x="310" y="702" font-size="10.5" font-weight="700" fill="#137333" text-anchor="middle">&lt; 1 ms On-Device</text>
+
+    <text x="94" y="726" font-size="13.5" font-weight="700" fill="#202124">Decodes &amp; Blocks Disguised Paste Locally</text>
+    <text x="94" y="746" font-size="11.5" font-weight="400" fill="#3C4043">User pastes disguised Base64, URL, ZWSP, or prompt injection</text>
+    <text x="94" y="766" font-size="11.5" font-weight="700" fill="#9A5200">Decoded &amp; blocked in &lt; 1 ms before chat submission</text>
+
+    <!-- Channel AB Privacy Wall Badge (x=500..590) -->
+    <line x1="500" y1="732" x2="508" y2="732" stroke="#1A73E8" stroke-width="2" stroke-dasharray="3,3"/>
+    <rect x="508" y="711" width="74" height="42" rx="8" fill="#FFFFFF" stroke="#1A73E8" stroke-width="1.5"/>
+    <text x="545" y="729" font-size="10" font-weight="700" fill="#1967D2" text-anchor="middle">PRIVACY</text>
+    <text x="545" y="745" font-size="10" font-weight="700" fill="#C5221F" text-anchor="middle">WALL</text>
+    <line x1="582" y1="732" x2="590" y2="732" stroke="#1A73E8" stroke-width="2" stroke-dasharray="3,3"/>
+
+    <!-- Col B Privacy Guarantee Card (x=590..1010, y=680..784) -->
+    <rect x="590" y="680" width="420" height="104" rx="10" fill="#F4F8FE" stroke="#1A73E8" stroke-width="1.5"/>
+    <rect x="604" y="688" width="166" height="20" rx="10" fill="#E8F0FE"/>
+    <text x="687" y="702" font-size="10.5" font-weight="700" fill="#1967D2" text-anchor="middle">PRIVACY GUARANTEE</text>
+
+    <text x="604" y="726" font-size="13.5" font-weight="700" fill="#1967D2">Raw Prompt Text Never Leaves Browser</text>
+    <text x="604" y="746" font-size="11.5" font-weight="400" fill="#3C4043">Drafts, pasted code &amp; secrets remain 100% inside local RAM</text>
+    <text x="604" y="766" font-size="11.5" font-weight="500" fill="#5F6368">Zero raw prompt bytes ever transmitted to Cloud Verifier</text>
+
+    <!-- Channel BC Badge (x=1010..1100) -->
+    <line x1="1010" y1="732" x2="1018" y2="732" stroke="#9AA0A6" stroke-width="1.75" stroke-dasharray="3,3"/>
+    <rect x="1018" y="711" width="74" height="42" rx="8" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.5"/>
+    <text x="1055" y="729" font-size="10.5" font-weight="700" fill="#3C4043" text-anchor="middle">0 chars</text>
+    <text x="1055" y="745" font-size="9.5" font-weight="600" fill="#5F6368" text-anchor="middle">Private</text>
+    <line x1="1092" y1="732" x2="1100" y2="732" stroke="#9AA0A6" stroke-width="1.75" stroke-dasharray="3,3"/>
+
+    <!-- Col C Zero Local LLM Card (x=1100..1520, y=680..784) -->
+    <rect x="1100" y="680" width="420" height="104" rx="10" fill="#F8FAFD" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <rect x="1114" y="688" width="168" height="20" rx="10" fill="#E8F0FE"/>
+    <text x="1198" y="702" font-size="10.5" font-weight="700" fill="#1967D2" text-anchor="middle">ZERO LOCAL LLM</text>
+
+    <text x="1114" y="726" font-size="13.5" font-weight="700" fill="#202124">Deterministic Zero-VRAM Chat Defense</text>
+    <text x="1114" y="746" font-size="11.5" font-weight="400" fill="#3C4043">Scans up to 16 KB per paste with zero GPU/CPU model bloat</text>
+    <text x="1114" y="766" font-size="11.5" font-weight="500" fill="#5F6368">Respects dark mode, IME composition &amp; fail-open guardrails</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- ARROW KEY MINI-ROW (y = 805..826)                                   -->
+  <!-- =================================================================== -->
+  <g class="font-sans" font-size="11.5" font-weight="600" fill="#5F6368">
+    <line x1="250" y1="816" x2="292" y2="816" stroke="#1A73E8" stroke-width="2.25" marker-end="url(#arrow-blue)"/>
+    <text x="302" y="820">L0 → L1 Sanitized Signal</text>
+
+    <line x1="520" y1="816" x2="562" y2="816" stroke="#EA4335" stroke-width="2.25" marker-end="url(#arrow-red)"/>
+    <text x="572" y="820">L1 ↔ L2 Brain Escalation</text>
+
+    <line x1="795" y1="816" x2="837" y2="816" stroke="#34A853" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-green)"/>
+    <text x="847" y="820">Atomic ruleDeltaPatch Sync</text>
+
+    <rect x="1084" y="807" width="18" height="18" rx="4" fill="#E6F4EA" stroke="#34A853" stroke-width="1.5"/>
+    <text x="1110" y="820">Offline Block (0 Cloud Bytes)</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- FOOTER LEGEND STRIP (y = 835..875)                                  -->
+  <!-- =================================================================== -->
+  <g class="font-sans">
+    <rect x="56" y="835" width="1488" height="40" rx="20" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.25"/>
+    <circle cx="90" cy="855" r="5" fill="#34A853"/>
+    <circle cx="106" cy="855" r="5" fill="#1A73E8"/>
+    <circle cx="122" cy="855" r="5" fill="#EA4335"/>
+    <circle cx="138" cy="855" r="5" fill="#FBBC04"/>
+    <text x="808" y="860" font-size="13.5" font-weight="600" fill="#202124" text-anchor="middle">Privacy-first  ·  Zero local LLM  ·  Fail-open  ·  50/50 pytest  ·  21/21 live Cloud Run evals  ·  Google Cloud Run (asia-south1)</text>
+  </g>
+</svg>
