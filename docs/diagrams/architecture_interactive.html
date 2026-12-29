@@ -852,13 +852,13 @@
             </svg>
           </div>
           <div>
-            <h1>PBAA — Hybrid Browser-Level Security Agent</h1>
-            <p>Interactive Architecture Presenter  ·  Click any scenario below to spotlight live data flow</p>
+            <h1>PBAA — Hybrid Browser-Level Security Architecture</h1>
+            <p>Two Entrypoints (L0 Chrome Extension + Web Portal) → L1 Cloud Verifier (pbaa-verify) → L2 Specialist Brain</p>
           </div>
         </div>
         <div class="header-meta">
           <span class="kbd-hint">Keys: 0–4 Scenarios · ←/→ Step</span>
-          <span class="meta-pill"><span class="status-dot"></span>50/50 pytest · 21/21 Cloud Run Evals</span>
+          <span class="meta-pill"><span class="status-dot"></span>67/67 pytest · 21/21 Cloud Run Evals</span>
         </div>
       </header>
 
@@ -920,11 +920,11 @@
           <article class="tier-card is-active" data-tier="browser">
             <div>
               <div class="tier-header">
-                <span class="tier-pill">Level 0 · Local Reflex</span>
+                <span class="tier-pill">Entrypoints · L0 &amp; Web UI</span>
                 <span class="tier-state-tag" id="state-browser">Active · &lt;5 ms</span>
               </div>
-              <h2 class="tier-title">Browser Extension</h2>
-              <p class="tier-sub">local-agent/ · Chrome Manifest V3</p>
+              <h2 class="tier-title">Two Entrypoints (Green &amp; Yellow)</h2>
+              <p class="tier-sub">Entry 1: L0 Chrome Extension + Entry 2: Web Portal (GET /)</p>
             </div>
 
             <div class="modules-list">
@@ -958,10 +958,10 @@
               <div class="module-box" data-module="b-storage">
                 <span class="step-badge" hidden>1</span>
                 <div class="module-head">
-                  <span class="module-title">Atomic Patch, Override &amp; Rollback</span>
-                  <span class="module-phase">Act · Adapt</span>
+                  <span class="module-title">Entry 2: Web Lookup Portal (GET /) &amp; Override</span>
+                  <span class="module-phase">Lookup · Act</span>
                 </div>
-                <p class="module-desc">300-entry session ring buffer, 3 ruleSet snapshots, 1-click undo, and user-confirmed <strong>Allow website</strong> override.</p>
+                <p class="module-desc">External HTML lookup tabs (<code>POST /demo/verify</code>), 3-snapshot rollback, and user-confirmed <strong>Allow website</strong> override.</p>
               </div>
             </div>
           </article>
@@ -969,7 +969,7 @@
           <!-- CONNECTOR COLUMN 1: BROWSER <-> VERIFIER -->
           <div class="connector-col" aria-hidden="true">
             <div class="flow-bridge is-active" id="bridge-b-to-v" data-color="blue">
-              <div class="flow-caption" id="caption-b-to-v">FLAG / UNCERTAIN<br />(0 raw chat text)</div>
+              <div class="flow-caption" id="caption-b-to-v">L0 /verify-and-sync<br />(0 raw chat text)</div>
               <svg class="flow-svg" viewBox="0 0 110 24">
                 <line class="anim-line" x1="4" y1="12" x2="98" y2="12" stroke="#1A73E8" stroke-width="2.6" stroke-linecap="round" />
                 <polygon points="96,6 108,12 96,18" fill="#1A73E8" />
@@ -977,7 +977,7 @@
             </div>
 
             <div class="flow-bridge is-active" id="bridge-override-v" data-color="slate">
-              <div class="flow-caption">Allow website /<br />Sandbox Override</div>
+              <div class="flow-caption">Web Portal /demo/verify<br />&amp; Allow Override</div>
               <svg class="flow-svg" viewBox="0 0 110 24">
                 <line class="anim-line" x1="4" y1="12" x2="98" y2="12" stroke="#5F6368" stroke-width="2.2" stroke-linecap="round" />
                 <polygon points="96,6 108,12 96,18" fill="#5F6368" />
@@ -989,10 +989,10 @@
           <article class="tier-card is-active" data-tier="verifier">
             <div>
               <div class="tier-header">
-                <span class="tier-pill">Level 1 · Cloud Verifier</span>
+                <span class="tier-pill">L1 · Cloud Verifier</span>
                 <span class="tier-state-tag" id="state-verifier">Active · &lt;=2 Hops</span>
               </div>
-              <h2 class="tier-title">Bounded Cloud Verifier</h2>
+              <h2 class="tier-title">L1 · Cloud Verifier (pbaa-verify)</h2>
               <p class="tier-sub">pbaa-verify · Cloud Run (asia-south1)</p>
             </div>
 
@@ -1038,7 +1038,7 @@
           <!-- CONNECTOR COLUMN 2: VERIFIER <-> BRAIN -->
           <div class="connector-col" aria-hidden="true">
             <div class="flow-bridge is-active" id="bridge-v-to-s" data-color="red">
-              <div class="flow-caption" id="caption-v-to-s">Escalate: canary,<br />PI, conf &lt; 0.90</div>
+              <div class="flow-caption" id="caption-v-to-s">Non-identifiable?<br />Escalate to L2</div>
               <svg class="flow-svg" viewBox="0 0 110 24">
                 <line class="anim-line" x1="4" y1="12" x2="98" y2="12" stroke="#EA4335" stroke-width="2.6" stroke-linecap="round" />
                 <polygon points="96,6 108,12 96,18" fill="#EA4335" />
@@ -1171,7 +1171,7 @@
       </section>
 
       <footer class="footer-bar">
-        Privacy-first  ·  Zero local LLM  ·  Fail-open resilience  ·  50/50 pytest  ·  21/21 live Cloud Run evals  ·  Built on Google Cloud Run + Gemini
+        Privacy-first  ·  Zero local LLM  ·  Fail-open resilience  ·  67/67 pytest  ·  21/21 live Cloud Run evals  ·  Built on Google Cloud Run + Gemini
       </footer>
     </div>
 

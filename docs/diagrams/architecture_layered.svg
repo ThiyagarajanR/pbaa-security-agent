@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="svg-title svg-desc">
-  <title id="svg-title">PBAA — 4-Pillar by 3-Tier Security Architecture Matrix</title>
-  <desc id="svg-desc">Google Material Design 3 architecture matrix mapping Perceive, Decide, Act, and Adapt across Level 0 Browser Extension, Level 1 Cloud Verifier, and Level 2 Specialist Brain, with a defense-in-depth security guardrails bar.</desc>
+  <title id="svg-title">PBAA — 4-Pillar Layered Security Architecture Matrix</title>
+  <desc id="svg-desc">Google Material Design 3 architecture matrix mapping Perceive, Decide, Act, and Adapt across Two Entrypoints (L0 Chrome Extension + Web Lookup Portal), L1 Cloud Verifier (pbaa-verify), and L2 Specialist Brain (pbaa-brain).</desc>
 
   <defs>
     <style>
@@ -15,7 +15,6 @@
       }
     </style>
 
-    <!-- Arrow Markers -->
     <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#5F6368"/>
     </marker>
@@ -29,7 +28,6 @@
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#EA4335"/>
     </marker>
 
-    <!-- Clip paths for top accent bars on the 12 matrix cells -->
     <clipPath id="cell-clip">
       <rect x="0" y="0" width="292" height="158" rx="12" ry="12"/>
     </clipPath>
@@ -38,71 +36,54 @@
     </clipPath>
   </defs>
 
-  <!-- Pure White Material 3 Canvas -->
   <rect x="0" y="0" width="1600" height="900" fill="#FFFFFF"/>
 
-  <!-- =================================================================== -->
-  <!-- TOP HEADER BAR (y = 22..98)                                         -->
-  <!-- =================================================================== -->
+  <!-- TOP HEADER BAR -->
   <g class="font-main">
-    <!-- Shield Icon Badge -->
     <rect x="48" y="28" width="50" height="50" rx="14" fill="#E8F0FE" stroke="#AECBFA" stroke-width="1.5"/>
     <path d="M 73 37 L 87 43 V 53 C 87 62.2 81.0 70.3 73 73 C 65.0 70.3 59 62.2 59 53 V 43 Z" fill="#1A73E8"/>
     <path d="M 68.5 54.5 L 71.8 57.8 L 78.2 50.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- Title & Subtitle -->
     <text x="114" y="52" font-size="25" font-weight="700" fill="#202124" letter-spacing="-0.3">PBAA — Layered Security Architecture Matrix</text>
-    <text x="114" y="76" font-size="14.5" font-weight="400" fill="#5F6368">Perceive &#8594; Decide &#8594; Act &#8594; Adapt mapped across Local Browser Reflex, Cloud Verifier, and Specialist Brain</text>
+    <text x="114" y="76" font-size="14.5" font-weight="400" fill="#5F6368">Two Entrypoints (L0 Extension + Web Portal) → L1 Cloud Verifier (pbaa-verify) → L2 Brain on Non-Identifiable Threats</text>
 
-    <!-- Right Verification Pill -->
     <rect x="1196" y="34" width="356" height="38" rx="19" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.2"/>
     <circle cx="1218" cy="53" r="5" fill="#34A853"/>
-    <text x="1232" y="58" font-size="12.5" font-weight="600" fill="#3C4043">50/50 pytest  &#183;  21/21 Live Cloud Run Evals</text>
+    <text x="1232" y="58" font-size="12.5" font-weight="600" fill="#3C4043">67/67 pytest  &#183;  21/21 Live Cloud Run Evals</text>
 
-    <!-- Header Divider -->
     <line x1="48" y1="96" x2="1552" y2="96" stroke="#E8EAED" stroke-width="1.5"/>
   </g>
 
-  <!-- =================================================================== -->
-  <!-- 4-PILLAR COLUMN HEADER STRIP (y = 110..160)                         -->
-  <!-- =================================================================== -->
+  <!-- 4-PILLAR COLUMN HEADER STRIP -->
   <g class="font-main">
-    <!-- Left Column Header: Tiers -->
     <rect x="48" y="110" width="240" height="50" rx="12" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.2"/>
-    <text x="168" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#5F6368" letter-spacing="0.8">EXECUTION TIERS</text>
-    <text x="168" y="149" text-anchor="middle" font-size="11.5" font-weight="500" fill="#3C4043">20% Edge  &#183;  80% Cloud</text>
+    <text x="168" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#5F6368" letter-spacing="0.8">ARCHITECTURE LAYERS</text>
+    <text x="168" y="149" text-anchor="middle" font-size="11.5" font-weight="500" fill="#3C4043">Entrypoints &#8594; L1 &#8594; L2</text>
 
-    <!-- Pillar 1: Perceive (x = 312..604) -->
     <rect x="312" y="110" width="292" height="50" rx="12" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.2"/>
     <rect x="326" y="122" width="26" height="26" rx="13" fill="#202124"/>
     <text x="339" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">1</text>
     <text x="364" y="132" font-size="13.5" font-weight="700" fill="#202124" letter-spacing="0.4">PERCEIVE</text>
-    <text x="364" y="149" font-size="11.5" font-weight="400" fill="#5F6368">Inspect signals &amp; redact PII</text>
+    <text x="364" y="149" font-size="11.5" font-weight="400" fill="#5F6368">Capture signals &amp; strip PII</text>
 
-    <!-- Arrow 1 -> 2 -->
     <line x1="607" y1="135" x2="624" y2="135" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
 
-    <!-- Pillar 2: Decide (x = 628..920) -->
     <rect x="628" y="110" width="292" height="50" rx="12" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.2"/>
     <rect x="642" y="122" width="26" height="26" rx="13" fill="#202124"/>
     <text x="655" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">2</text>
     <text x="680" y="132" font-size="13.5" font-weight="700" fill="#202124" letter-spacing="0.4">DECIDE</text>
-    <text x="680" y="149" font-size="11.5" font-weight="400" fill="#5F6368">Deterministic &amp; bounded AI</text>
+    <text x="680" y="149" font-size="11.5" font-weight="400" fill="#5F6368">Identify or escalate uncertain</text>
 
-    <!-- Arrow 2 -> 3 -->
     <line x1="923" y1="135" x2="940" y2="135" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
 
-    <!-- Pillar 3: Act (x = 944..1236) -->
     <rect x="944" y="110" width="292" height="50" rx="12" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.2"/>
     <rect x="958" y="122" width="26" height="26" rx="13" fill="#202124"/>
     <text x="971" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">3</text>
     <text x="996" y="132" font-size="13.5" font-weight="700" fill="#202124" letter-spacing="0.4">ACT</text>
     <text x="996" y="149" font-size="11.5" font-weight="400" fill="#5F6368">Allow, Warn, Block &amp; Override</text>
 
-    <!-- Arrow 3 -> 4 -->
     <line x1="1239" y1="135" x2="1256" y2="135" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
 
-    <!-- Pillar 4: Adapt (x = 1260..1552) -->
     <rect x="1260" y="110" width="292" height="50" rx="12" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.2"/>
     <rect x="1274" y="122" width="26" height="26" rx="13" fill="#202124"/>
     <text x="1287" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">4</text>
@@ -111,167 +92,161 @@
   </g>
 
   <!-- =================================================================== -->
-  <!-- ROW 1: LEVEL 0 · BROWSER EXTENSION (y = 172..330, Green #34A853)    -->
+  <!-- ROW 1: DUAL LOOKUP ENTRYPOINTS (L0 Extension + L1 Web UI)           -->
   <!-- =================================================================== -->
   <g class="font-main">
-    <!-- Row 1 Tier Sidebar (x = 48, y = 172, w = 240, h = 158) -->
     <g transform="translate(48, 172)" class="card-shadow">
       <rect x="0" y="0" width="240" height="158" rx="12" fill="#FFFFFF" stroke="#34A853" stroke-width="2"/>
       <g clip-path="url(#tier-clip)">
-        <rect x="0" y="0" width="8" height="158" fill="#34A853"/>
+        <rect x="0" y="0" width="8" height="79" fill="#34A853"/>
+        <rect x="0" y="79" width="8" height="79" fill="#FBBC04"/>
       </g>
-      <rect x="20" y="14" width="136" height="22" rx="11" fill="#E6F4EA"/>
-      <text x="88" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#137333" letter-spacing="0.5">LEVEL 0 &#183; BROWSER</text>
-      <text x="20" y="58" font-size="16" font-weight="700" fill="#202124">Local Reflex Agent</text>
-      <text x="20" y="77" class="font-mono" font-size="11.5" font-weight="500" fill="#137333">local-agent/ (Chrome MV3)</text>
-      <text x="20" y="100" font-size="11.5" fill="#5F6368">Deterministic edge shield</text>
-      <text x="20" y="117" font-size="11.5" fill="#5F6368">Zero local LLM &#183; &lt;100 MB RAM</text>
+      <rect x="20" y="14" width="166" height="22" rx="11" fill="#E6F4EA"/>
+      <text x="103" y="29" text-anchor="middle" font-size="10.2" font-weight="700" fill="#137333" letter-spacing="0.4">TWO ENTRYPOINTS</text>
+      <text x="20" y="57" font-size="15.5" font-weight="700" fill="#202124">Client Entrypoints</text>
+      <text x="20" y="77" class="font-mono" font-size="11" font-weight="600" fill="#137333">1. L0 Chrome Extension</text>
+      <text x="20" y="96" class="font-mono" font-size="11" font-weight="600" fill="#9A5200">2. Web Portal (GET /)</text>
+      <text x="20" y="117" font-size="11.2" fill="#5F6368">Both route lookups to L1</text>
       <rect x="20" y="127" width="198" height="21" rx="10.5" fill="#F1F8F3"/>
-      <text x="119" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="#137333">Offline Ready &#183; &lt; 1 ms C++ DNR</text>
+      <text x="119" y="141" text-anchor="middle" font-size="10.2" font-weight="600" fill="#137333">L0 Offline &lt; 1 ms &#183; Web UI</text>
     </g>
 
-    <!-- R1·C1: Browser × Perceive (x = 312, y = 172) -->
+    <!-- R1·C1 -->
     <g transform="translate(312, 172)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#A8DAB5" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
-        <rect x="0" y="0" width="292" height="4" fill="#34A853"/>
+        <rect x="0" y="0" width="146" height="4" fill="#34A853"/>
+        <rect x="146" y="0" width="146" height="4" fill="#FBBC04"/>
       </g>
-      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">DOM, AI Chat &amp; Provenance</text>
+      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Dual Client Capture</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Protects Web, Gemini, Claude &amp; ChatGPT</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Strips query, fragment &amp; raw chat text</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Tags external_untrusted &amp; canary IDs</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; L0 Ext: Web, Gemini, Claude, ChatGPT</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Web UI: External URL &amp; Message Test</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Strips PII, query params &amp; raw chat</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E6F4EA"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#137333">SHA-256 domainHash &#183; 0 PII</text>
     </g>
 
-    <!-- Horizontal cell connector R1 C1->C2 -->
     <line x1="606" y1="251" x2="625" y2="251" stroke="#34A853" stroke-width="1.6" marker-end="url(#arrow-green)"/>
 
-    <!-- R1·C2: Browser × Decide (x = 628, y = 172) -->
+    <!-- R1·C2 -->
     <g transform="translate(628, 172)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#A8DAB5" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
-        <rect x="0" y="0" width="292" height="4" fill="#34A853"/>
+        <rect x="0" y="0" width="146" height="4" fill="#34A853"/>
+        <rect x="146" y="0" width="146" height="4" fill="#FBBC04"/>
       </g>
-      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">&lt; 5 ms Deterministic Eval</text>
+      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Local Reflex vs On-Demand</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Pre-compiled RE2 regex &amp; hash lookup</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Decodes ZWSP, %xx URL &amp; Base64 locally</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Local CaMeL parentEventId taint check</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; L0: Pre-compiled RE2 &amp; local Base64</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; L0: Sends FLAG/uncertain to L1</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Web UI: Submits user lookup to L1</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E6F4EA"/>
-      <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#137333">Median &lt; 1 ms &#183; Fail-open guard</text>
+      <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#137333">L0 &lt; 1 ms &#183; Web On-Demand</text>
     </g>
 
-    <!-- Horizontal cell connector R1 C2->C3 -->
     <line x1="922" y1="251" x2="941" y2="251" stroke="#34A853" stroke-width="1.6" marker-end="url(#arrow-green)"/>
 
-    <!-- R1·C3: Browser × Act (x = 944, y = 172) -->
+    <!-- R1·C3 -->
     <g transform="translate(944, 172)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#A8DAB5" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
-        <rect x="0" y="0" width="292" height="4" fill="#34A853"/>
+        <rect x="0" y="0" width="146" height="4" fill="#34A853"/>
+        <rect x="146" y="0" width="146" height="4" fill="#FBBC04"/>
       </g>
-      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">C++ DNR &amp; Inline Chat Guard</text>
+      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">DNR Block, Chat Guard &amp; UI</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Native C++ DNR blocks unsafe sites</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Inline AI Warn (Send anyway) / Block</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; &quot;Allow website&quot; false-positive button</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; L0: Native C++ DNR + AI chat banner</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Web UI: Allow / Warn / Block tabs</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Both: "Allow website" override flow</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E6F4EA"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#137333">Action-level &#183; 0 user bans</text>
     </g>
 
-    <!-- Horizontal cell connector R1 C3->C4 -->
     <line x1="1238" y1="251" x2="1257" y2="251" stroke="#34A853" stroke-width="1.6" marker-end="url(#arrow-green)"/>
 
-    <!-- R1·C4: Browser × Adapt (x = 1260, y = 172) -->
+    <!-- R1·C4 -->
     <g transform="translate(1260, 172)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#A8DAB5" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
-        <rect x="0" y="0" width="292" height="4" fill="#34A853"/>
+        <rect x="0" y="0" width="146" height="4" fill="#34A853"/>
+        <rect x="146" y="0" width="146" height="4" fill="#FBBC04"/>
       </g>
       <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Atomic Patch &amp; 3x Rollback</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Applies atomic DNR ruleDeltaPatch</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; 300-entry session ring buffer (&lt;100MB)</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; 3 ruleSet snapshots for 1-click undo</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; L0 commits DNR ruleDeltaPatch</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; 300-entry rolling log (&lt; 100 MB)</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; 3 ruleSet snapshots + local Allowlist</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E6F4EA"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#137333">Visit #2 = 0 cloud calls</text>
     </g>
   </g>
 
-  <!-- =================================================================== -->
-  <!-- INTER-TIER GUTTER 1 <-> 2 (y = 330..366)                            -->
-  <!-- =================================================================== -->
+  <!-- INTER-TIER GUTTER 1 <-> 2 -->
   <g class="font-main">
-    <!-- Downward Escalation: Browser Decide -> Verifier Perceive/Decide -->
     <path d="M 744 330 L 744 348 L 458 348 L 458 364" fill="none" stroke="#1A73E8" stroke-width="2" marker-end="url(#arrow-blue)"/>
-    <rect x="476" y="337" width="388" height="22" rx="11" fill="#E8F0FE" stroke="#AECBFA" stroke-width="1"/>
-    <text x="670" y="352" text-anchor="middle" font-size="11" font-weight="600" fill="#1967D2">&#8595; FLAG / ALLOW_UNCERTAIN &#8594; POST /verify-and-sync (0 raw chat)</text>
+    <rect x="476" y="337" width="464" height="22" rx="11" fill="#E8F0FE" stroke="#AECBFA" stroke-width="1"/>
+    <text x="708" y="352" text-anchor="middle" font-size="10.8" font-weight="600" fill="#1967D2">&#8595; L0 (/verify-and-sync) &amp; Web UI (/demo/verify) both call L1 (pbaa-verify)</text>
 
-    <!-- Upward Immunity Patch: Verifier Adapt -> Browser Adapt -->
     <line x1="1406" y1="366" x2="1406" y2="332" stroke="#34A853" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrow-green)"/>
-    <rect x="1028" y="337" width="364" height="22" rx="11" fill="#E6F4EA" stroke="#A8DAB5" stroke-width="1"/>
-    <text x="1210" y="352" text-anchor="middle" font-size="11" font-weight="600" fill="#137333">&#8593; ruleDeltaPatch synced &#8594; Visit #2 blocked in &lt; 1 ms</text>
+    <rect x="1038" y="337" width="354" height="22" rx="11" fill="#E6F4EA" stroke="#A8DAB5" stroke-width="1"/>
+    <text x="1215" y="352" text-anchor="middle" font-size="10.8" font-weight="600" fill="#137333">&#8593; ruleDeltaPatch &#8594; L0 (Visit #2 blocked in &lt; 1 ms)</text>
   </g>
 
   <!-- =================================================================== -->
-  <!-- ROW 2: LEVEL 1 · CLOUD VERIFIER (y = 366..524, Blue #1A73E8)        -->
+  <!-- ROW 2: VERIFY SERVICE (pbaa-verify)                                 -->
   <!-- =================================================================== -->
   <g class="font-main">
-    <!-- Row 2 Tier Sidebar (x = 48, y = 366, w = 240, h = 158) -->
     <g transform="translate(48, 366)" class="card-shadow">
       <rect x="0" y="0" width="240" height="158" rx="12" fill="#FFFFFF" stroke="#1A73E8" stroke-width="2"/>
       <g clip-path="url(#tier-clip)">
         <rect x="0" y="0" width="8" height="158" fill="#1A73E8"/>
       </g>
       <rect x="20" y="14" width="144" height="22" rx="11" fill="#E8F0FE"/>
-      <text x="92" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1967D2" letter-spacing="0.5">LEVEL 1 &#183; VERIFIER</text>
+      <text x="92" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1967D2" letter-spacing="0.5">L1 &#183; VERIFIER</text>
       <text x="20" y="58" font-size="16" font-weight="700" fill="#202124">Cloud Verifier</text>
       <text x="20" y="77" class="font-mono" font-size="11.5" font-weight="500" fill="#1967D2">pbaa-verify &#183; Cloud Run</text>
-      <text x="20" y="100" font-size="11.5" fill="#5F6368">FastAPI bounded state graph</text>
-      <text x="20" y="117" font-size="11.5" fill="#5F6368">Region: asia-south1 (HTTPS)</text>
+      <text x="20" y="100" font-size="11.5" fill="#5F6368">Shared L1 for both clients</text>
+      <text x="20" y="117" font-size="11.5" fill="#5F6368">Escalates non-identifiable</text>
       <rect x="20" y="127" width="198" height="21" rx="10.5" fill="#EEF4FE"/>
       <text x="119" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1967D2">Max 2 Hops &#183; &lt;= 8.0 s Cap</text>
     </g>
 
-    <!-- R2·C1: Verifier × Perceive (x = 312, y = 366) -->
+    <!-- R2·C1 -->
     <g transform="translate(312, 366)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#AECBFA" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
         <rect x="0" y="0" width="292" height="4" fill="#1A73E8"/>
       </g>
-      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Bearer Auth &amp; Payload Gate</text>
+      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Dual-Route Auth &amp; Isolation</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; POST /verify-and-sync (Bearer SHA-256)</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; 1 MB cap (413), rejects NaN/surrogates</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; 60 req/min rate limit &amp; tenant binding</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; L0: POST /verify-and-sync (Bearer)</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Web: POST /demo/verify (isolated)</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; 1 MB cap (413) &amp; 60 req/min limit</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E8F0FE"/>
-      <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#1967D2">Isolated /demo/verify route</text>
+      <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#1967D2">Strict tenant &amp; demo isolation</text>
     </g>
 
-    <!-- Horizontal cell connector R2 C1->C2 -->
     <line x1="606" y1="445" x2="625" y2="445" stroke="#1A73E8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
 
-    <!-- R2·C2: Verifier × Decide (x = 628, y = 366) -->
+    <!-- R2·C2 -->
     <g transform="translate(628, 366)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#AECBFA" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
         <rect x="0" y="0" width="292" height="4" fill="#1A73E8"/>
       </g>
-      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Bounded Graph (&lt;= 2 Hops)</text>
+      <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Fast Lookup &amp; Escalation Gate</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Context &#8594; Reputation &#8594; Gemini Flash</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; 5-min TTL Web Risk &amp; Safe Browsing</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Escalates conf &lt; 0.90, canary, or PI</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; Context &#8594; Web Risk &#8594; Gemini Flash</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Identifiable (conf &gt;= 0.90) &#8594; Done</text>
+      <text x="16" y="94" font-size="11.4" font-weight="600" fill="#C5221F">&#8226; Non-identifiable &#8594; Escalate to L2</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E8F0FE"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#1967D2">Semaphore(5) &#183; &lt;= 8.0 s cap</text>
     </g>
 
-    <!-- Horizontal cell connector R2 C2->C3 -->
     <line x1="922" y1="445" x2="941" y2="445" stroke="#1A73E8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
 
-    <!-- R2·C3: Verifier × Act (x = 944, y = 366) -->
+    <!-- R2·C3 -->
     <g transform="translate(944, 366)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#AECBFA" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
@@ -279,17 +254,16 @@
       </g>
       <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Structured Verdict &amp; Floor</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Pydantic schema: ALLOW | FLAG | BLOCK</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Deterministic floor blocks downgrade</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Public Material 3 Sandbox at GET /</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; Pydantic schema: ALLOW | FLAG | BLOCK</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Monotonic floor prevents downgrade</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Returns verdict + trace to client</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E8F0FE"/>
-      <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#1967D2">0 secrets exposed in client</text>
+      <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#1967D2">0 secrets exposed to clients</text>
     </g>
 
-    <!-- Horizontal cell connector R2 C3->C4 -->
     <line x1="1238" y1="445" x2="1257" y2="445" stroke="#1A73E8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
 
-    <!-- R2·C4: Verifier × Adapt (x = 1260, y = 366) -->
+    <!-- R2·C4 -->
     <g transform="translate(1260, 366)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#AECBFA" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
@@ -297,50 +271,45 @@
       </g>
       <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">RE2 Safe Rule Synthesizer</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Compiles &amp; checks linear google-re2</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Verifies domainHash == sha256(host)</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Protects core anchors (google, github)</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; Compiles &amp; checks linear google-re2</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Verifies domainHash == sha256(host)</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Protects core anchors (google, github)</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#E8F0FE"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#1967D2">Emits atomic ruleDeltaPatch</text>
     </g>
   </g>
 
-  <!-- =================================================================== -->
-  <!-- INTER-TIER GUTTER 2 <-> 3 (y = 524..560)                            -->
-  <!-- =================================================================== -->
+  <!-- INTER-TIER GUTTER 2 <-> 3 -->
   <g class="font-main">
-    <!-- Downward Escalation: Verifier Decide -> Brain Perceive -->
     <path d="M 744 524 L 744 542 L 458 542 L 458 558" fill="none" stroke="#EA4335" stroke-width="2" marker-end="url(#arrow-red)"/>
-    <rect x="476" y="531" width="398" height="22" rx="11" fill="#FCE8E6" stroke="#F6AEA9" stroke-width="1"/>
-    <text x="675" y="546" text-anchor="middle" font-size="11" font-weight="600" fill="#C5221F">&#8595; Escalate (conf &lt; 0.90 &#183; canary &#183; PI) &#8594; POST /validate</text>
+    <rect x="476" y="531" width="464" height="22" rx="11" fill="#FCE8E6" stroke="#F6AEA9" stroke-width="1"/>
+    <text x="708" y="546" text-anchor="middle" font-size="10.8" font-weight="600" fill="#C5221F">&#8595; Non-identifiable / uncertain (conf &lt; 0.90 &#183; canary &#183; PI) &#8594; POST /validate</text>
 
-    <!-- Upward Verdict Return: Brain Act -> Verifier Act -->
     <line x1="1090" y1="560" x2="1090" y2="526" stroke="#5F6368" stroke-width="2" marker-end="url(#arrow-slate)"/>
     <rect x="1104" y="531" width="430" height="22" rx="11" fill="#F1F3F4" stroke="#DADCE0" stroke-width="1"/>
-    <text x="1319" y="546" text-anchor="middle" font-size="11" font-weight="600" fill="#3C4043">&#8593; Final L2 Verdict (never weakens blocks) + /allowlist sync</text>
+    <text x="1319" y="546" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C4043">&#8593; Final L2 Verdict (never weakens blocks) + /allowlist sync</text>
   </g>
 
   <!-- =================================================================== -->
-  <!-- ROW 3: LEVEL 2 · SPECIALIST BRAIN (y = 560..718, Red #EA4335)       -->
+  <!-- ROW 3: L2 · SPECIALIST BRAIN (pbaa-brain)                           -->
   <!-- =================================================================== -->
   <g class="font-main">
-    <!-- Row 3 Tier Sidebar (x = 48, y = 560, w = 240, h = 158) -->
     <g transform="translate(48, 560)" class="card-shadow">
       <rect x="0" y="0" width="240" height="158" rx="12" fill="#FFFFFF" stroke="#EA4335" stroke-width="2"/>
       <g clip-path="url(#tier-clip)">
         <rect x="0" y="0" width="8" height="158" fill="#EA4335"/>
       </g>
       <rect x="20" y="14" width="136" height="22" rx="11" fill="#FCE8E6"/>
-      <text x="88" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C5221F" letter-spacing="0.5">LEVEL 2 &#183; BRAIN</text>
+      <text x="88" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C5221F" letter-spacing="0.5">L2 &#183; BRAIN</text>
       <text x="20" y="58" font-size="16" font-weight="700" fill="#202124">Specialist Brain</text>
       <text x="20" y="77" class="font-mono" font-size="11.5" font-weight="500" fill="#C5221F">pbaa-brain &#183; Private Service</text>
-      <text x="20" y="100" font-size="11.5" fill="#5F6368">Deep de-obfuscation &amp; review</text>
-      <text x="20" y="117" font-size="11.5" fill="#5F6368">X-Brain-Key &#183; Fail-open to L1</text>
+      <text x="20" y="100" font-size="11.5" fill="#5F6368">Called only on escalation</text>
+      <text x="20" y="117" font-size="11.5" fill="#5F6368">X-Brain-Key &#183; Fail-open</text>
       <rect x="20" y="127" width="198" height="21" rx="10.5" fill="#FEF1F0"/>
       <text x="119" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="#C5221F">CaMeL + Gemini 2.5 Pro</text>
     </g>
 
-    <!-- R3·C1: Brain × Perceive (x = 312, y = 560) -->
+    <!-- R3·C1 -->
     <g transform="translate(312, 560)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#F6AEA9" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
@@ -348,17 +317,16 @@
       </g>
       <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Deep Obfuscation Unpacker</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; POST /validate via X-Brain-Key HMAC</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Unpacks Base64, Hex, %xx URL &amp; ROT13</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Detects Punycode (xn--) &amp; homoglyphs</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; POST /validate via X-Brain-Key HMAC</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Unpacks Base64, Hex, %xx URL &amp; ROT13</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Detects Punycode (xn--) &amp; homoglyphs</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#FCE8E6"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#C5221F">Strict 512 KB JSON envelope</text>
     </g>
 
-    <!-- Horizontal cell connector R3 C1->C2 -->
     <line x1="606" y1="639" x2="625" y2="639" stroke="#EA4335" stroke-width="1.6" marker-end="url(#arrow-red)"/>
 
-    <!-- R3·C2: Brain × Decide (x = 628, y = 560) -->
+    <!-- R3·C2 -->
     <g transform="translate(628, 560)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#F6AEA9" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
@@ -366,17 +334,16 @@
       </g>
       <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">CaMeL + Gemini 2.5 Pro</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; CaMeL taint-egress (arXiv:2503.18813)</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Random spotlight nonces on telemetry</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Gemini 2.5 Pro brand-alignment critic</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; CaMeL taint-egress (arXiv:2503.18813)</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Random spotlight nonces on telemetry</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Gemini 2.5 Pro brand-alignment critic</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#FCE8E6"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#C5221F">Spotlighting arXiv:2505.14534</text>
     </g>
 
-    <!-- Horizontal cell connector R3 C2->C3 -->
     <line x1="922" y1="639" x2="941" y2="639" stroke="#EA4335" stroke-width="1.6" marker-end="url(#arrow-red)"/>
 
-    <!-- R3·C3: Brain × Act (x = 944, y = 560) -->
+    <!-- R3·C3 -->
     <g transform="translate(944, 560)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#F6AEA9" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
@@ -384,17 +351,16 @@
       </g>
       <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Monotonic Safety Escalation</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; Upgrades obfuscated threats to BLOCK</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Monotonic: never weakens L1 blocks</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Fail-open fallback to L1 on timeout</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; Upgrades obfuscated threats to BLOCK</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Monotonic: never weakens critical blocks</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Fail-open fallback to L1 on timeout</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#FCE8E6"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#C5221F">Zero single-point failure</text>
     </g>
 
-    <!-- Horizontal cell connector R3 C3->C4 -->
     <line x1="1238" y1="639" x2="1257" y2="639" stroke="#EA4335" stroke-width="1.6" marker-end="url(#arrow-red)"/>
 
-    <!-- R3·C4: Brain × Adapt (x = 1260, y = 560) -->
+    <!-- R3·C4 -->
     <g transform="translate(1260, 560)" class="card-shadow">
       <rect x="0" y="0" width="292" height="158" rx="12" fill="#FFFFFF" stroke="#F6AEA9" stroke-width="1.5"/>
       <g clip-path="url(#cell-clip)">
@@ -402,58 +368,47 @@
       </g>
       <text x="16" y="26" font-size="13.5" font-weight="700" fill="#202124">Allowlist &amp; Audit Store</text>
       <line x1="16" y1="35" x2="276" y2="35" stroke="#F1F3F4" stroke-width="1.2"/>
-      <text x="16" y="54" font-size="11.5" fill="#3C4043">&#8226; GET/POST/DELETE /allowlist overrides</text>
-      <text x="16" y="74" font-size="11.5" fill="#3C4043">&#8226; Skips Gemini cost on user-allowed host</text>
-      <text x="16" y="94" font-size="11.5" fill="#3C4043">&#8226; Appends JSONL forensic audit &amp; /stats</text>
+      <text x="16" y="54" font-size="11.4" fill="#3C4043">&#8226; GET/POST/DELETE /allowlist overrides</text>
+      <text x="16" y="74" font-size="11.4" fill="#3C4043">&#8226; Skips Gemini cost on user-allowed host</text>
+      <text x="16" y="94" font-size="11.4" fill="#3C4043">&#8226; Appends JSONL forensic audit &amp; /stats</text>
       <rect x="16" y="116" width="260" height="26" rx="13" fill="#FCE8E6"/>
       <text x="146" y="133" text-anchor="middle" class="font-mono" font-size="11" font-weight="600" fill="#C5221F">Persistent decision lineage</text>
     </g>
   </g>
 
-  <!-- =================================================================== -->
-  <!-- SECURITY GUARDRAILS CALLOUT BAR (y = 734..838)                      -->
-  <!-- =================================================================== -->
+  <!-- SECURITY GUARDRAILS BAR -->
   <g class="font-main">
     <rect x="48" y="734" width="1504" height="104" rx="14" fill="#F8F9FA" stroke="#DADCE0" stroke-width="1.4"/>
     <rect x="48" y="748" width="6" height="76" rx="3" fill="#FBBC04"/>
 
-    <!-- Guardrails Title Row -->
     <rect x="68" y="744" width="234" height="22" rx="11" fill="#FEF7E0" stroke="#FDE293" stroke-width="1"/>
     <text x="185" y="759" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B06000" letter-spacing="0.5">SECURITY &amp; AI GUARDRAILS</text>
     <text x="316" y="759" font-size="12" font-weight="500" fill="#5F6368">Hard runtime bounds, DeepMind prompt-injection defenses, and cryptographic service boundaries</text>
 
-    <!-- 5 Guardrail Sub-Cards (y = 772..828, h = 56) -->
-    <!-- Card G1 (x = 68, w = 280) -->
     <rect x="68" y="772" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.1"/>
     <text x="82" y="793" font-size="12" font-weight="700" fill="#202124">1 MB &amp; 512 KB Payload Caps</text>
     <text x="82" y="814" font-size="11" fill="#5F6368">HTTP 413 pre-auth &#183; Bearer SHA-256</text>
 
-    <!-- Card G2 (x = 365, w = 280) -->
     <rect x="365" y="772" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.1"/>
     <text x="379" y="793" font-size="12" font-weight="700" fill="#202124">RE2 Linear-Time Regex Gate</text>
     <text x="379" y="814" font-size="11" fill="#5F6368">&lt;= 256 chars &#183; google-re2 + C++ DNR</text>
 
-    <!-- Card G3 (x = 662, w = 280) -->
     <rect x="662" y="772" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.1"/>
     <text x="676" y="793" font-size="12" font-weight="700" fill="#202124">CaMeL Taint Policy</text>
     <text x="676" y="814" class="font-mono" font-size="10.5" fill="#1967D2">arXiv:2503.18813 &#183; Blocks tainted egress</text>
 
-    <!-- Card G4 (x = 959, w = 280) -->
     <rect x="959" y="772" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.1"/>
     <text x="973" y="793" font-size="12" font-weight="700" fill="#202124">Spotlighting XML Nonces</text>
     <text x="973" y="814" class="font-mono" font-size="10.5" fill="#C5221F">arXiv:2505.14534 &#183; Per-request token</text>
 
-    <!-- Card G5 (x = 1256, w = 280) -->
     <rect x="1256" y="772" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.1"/>
     <text x="1270" y="793" font-size="12" font-weight="700" fill="#202124">X-Brain-Key &amp; Fail-Open</text>
-    <text x="1270" y="814" font-size="11" fill="#5F6368">Constant-time HMAC &#183; Safe L1 fallback</text>
+    <text x="1270" y="814" font-size="11" fill="#5F6368">Constant-time HMAC &#183; Safe fallback</text>
   </g>
 
-  <!-- =================================================================== -->
-  <!-- BOTTOM FOOTER STRIP (y = 852..884)                                  -->
-  <!-- =================================================================== -->
+  <!-- FOOTER -->
   <g class="font-main">
     <rect x="48" y="852" width="1504" height="32" rx="16" fill="#F8F9FA" stroke="#E8EAED" stroke-width="1"/>
-    <text x="800" y="873" text-anchor="middle" font-size="12" font-weight="500" fill="#5F6368">Privacy-first (0 raw chat sent)  &#183;  Zero local LLM  &#183;  Fail-open resilience  &#183;  50/50 pytest  &#183;  21/21 live Cloud Run evals  &#183;  Google Cloud Run (asia-south1)</text>
+    <text x="800" y="873" text-anchor="middle" font-size="12" font-weight="500" fill="#5F6368">Privacy-first (0 raw chat sent)  &#183;  Zero local LLM  &#183;  Fail-open resilience  &#183;  67/67 pytest  &#183;  21/21 live Cloud Run evals  &#183;  Google Cloud Run (asia-south1)</text>
   </g>
 </svg>
